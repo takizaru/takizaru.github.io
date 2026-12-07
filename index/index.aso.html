@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <link rel="stylesheet" href="/styles/style_osnova.css">
+    <link rel="stylesheet" href="/styles/style_game_1.css">
+<title>Тренажёр: 아서 / 어서 / 여서 </title>
+<style>
+  :root{
+    --bg1:#eef2f7; --bg2:#dde7f6;
+    --card:#ffffff;
+    --primary:#4f6ef7; --primary-d:#3a55d9;
+    --ok:#22c55e; --err:#ef4444; --info:#f59e0b;
+    --text:#1e293b; --muted:#64748b;
+    --radius:16px;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ height:100%; }
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans KR",sans-serif;
+    background:linear-gradient(160deg,var(--bg1),var(--bg2));
+    color:var(--text);
+    padding:clamp(6px,1.6vw,26px);
+    line-height:1.45;
+  }
+  .app{ max-width:1100px; margin:0 auto; }
+
+  /* ================= ПРАВИЛО ================= */
+  .rule-block{
+    display:flex; align-items:stretch; gap:clamp(4px,1vw,12px);
+    background:linear-gradient(135deg,#4f6ef7,#7a5cf0);
+    color:#fff;
+    border-radius:var(--radius);
+    padding:clamp(8px,1.6vw,20px);
+    box-shadow:0 10px 26px rgba(79,110,247,.28);
+  }
+  .nav{
+    flex:0 0 auto;
+    width:clamp(26px,6vw,48px);
+    border:none; border-radius:12px;
+    background:rgba(255,255,255,.18); color:#fff;
+    font-size:clamp(14px,3vw,22px);
+    cursor:pointer; transition:.18s;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700;
+  }
+  .nav:hover:not(:disabled){ background:rgba(255,255,255,.34); transform:scale(1.05); }
+  .nav:disabled{ opacity:.28; cursor:not-allowed; }
+  .rule-content{ flex:1 1 auto; min-width:0; }
+  .rule-num{
+    font-size:clamp(9px,1.5vw,12px);
+    letter-spacing:.06em; text-transform:uppercase;
+    opacity:.85; margin-bottom:clamp(2px,.5vw,6px);
+  }
+  .rule-title{
+    margin:0 0 clamp(3px,.6vw,8px);
+    font-size:clamp(13px,2.5vw,20px);
+    font-weight:800; line-height:1.25;
+  }
+  .rule-formula{
+    display:inline-block;
+    background:rgba(255,255,255,.2);
+    border:1px solid rgba(255,255,255,.35);
+    border-radius:999px;
+    padding:clamp(2px,.5vw,5px) clamp(7px,1.4vw,14px);
+    font-size:clamp(10px,1.8vw,15px);
+    font-weight:700;
+    margin-bottom:clamp(4px,.8vw,10px);
+    word-break:break-word;
+  }
+  .rule-text{
+    font-size:clamp(10.5px,1.8vw,14.5px);
+    opacity:.96;
+    line-height:1.45;
+  }
+  .rule-text b{ color:#fff3b0; }
+
+  /* ================= ПЕРЕКЛЮЧАТЕЛЬ БЛОКОВ ================= */
+  .block-dots{
+    display:flex; flex-wrap:wrap; gap:clamp(4px,.9vw,8px);
+    justify-content:center;
+    margin:clamp(8px,1.4vw,16px) 0;
+  }
+  .bdot{
+    border:none; cursor:pointer;
+    background:#fff; color:var(--muted);
+    border-radius:999px;
+    padding:clamp(3px,.7vw,6px) clamp(8px,1.6vw,15px);
+    font-size:clamp(10px,1.7vw,13px);
+    font-weight:700;
+    box-shadow:0 2px 8px rgba(30,41,59,.08);
+    transition:.18s;
+  }
+  .bdot:hover{ transform:translateY(-1px); }
+  .bdot.active{ background:var(--primary); color:#fff; box-shadow:0 4px 14px rgba(79,110,247,.4); }
+
+  /* ================= ЗАДАНИЕ ================= */
+  .card{
+    background:var(--card);
+    border-radius:var(--radius);
+    padding:clamp(10px,2vw,26px);
+    box-shadow:0 10px 30px rgba(30,41,59,.09);
+  }
+  .counter{
+    font-size:clamp(10px,1.7vw,13px);
+    color:var(--muted); font-weight:700;
+    text-transform:uppercase; letter-spacing:.05em;
+    margin-bottom:clamp(6px,1vw,10px);
+  }
+  .ru-sentence{
+    font-size:clamp(13px,2.4vw,20px);
+    font-weight:700;
+    line-height:1.35;
+    margin-bottom:clamp(8px,1.6vw,16px);
+    padding-left:clamp(8px,1.6vw,14px);
+    border-left:4px solid var(--primary);
+    word-break:break-word;
+  }
+  #answerInput{
+    width:100%;
+    min-height:clamp(50px,9vw,80px);
+    resize:vertical;
+    border:2px solid #dbe3ef;
+    border-radius:12px;
+    padding:clamp(8px,1.5vw,14px);
+    font-size:clamp(13px,2.2vw,17px);
+    font-family:inherit;
+    color:var(--text);
+    outline:none;
+    transition:.18s;
+    line-height:1.5;
+  }
+  #answerInput:focus{ border-color:var(--primary); box-shadow:0 0 0 4px rgba(79,110,247,.14); }
+
+  .bank-title{
+    font-size:clamp(9.5px,1.6vw,12px);
+    color:var(--muted); font-weight:700;
+    text-transform:uppercase; letter-spacing:.05em;
+    margin:clamp(9px,1.6vw,16px) 0 clamp(5px,.9vw,9px);
+  }
+  .word-bank{
+    display:flex; flex-wrap:wrap; gap:clamp(4px,.9vw,8px);
+  }
+  .chip{
+    display:flex; flex-direction:column; align-items:flex-start;
+    border:1.5px solid #dbe3ef;
+    background:#f8fafc;
+    border-radius:10px;
+    padding:clamp(3px,.7vw,7px) clamp(6px,1.2vw,12px);
+    cursor:pointer;
+    transition:.15s;
+    font-family:inherit;
+    line-height:1.2;
+  }
+  .chip:hover{ border-color:var(--primary); background:#eef2ff; transform:translateY(-1px); }
+  .chip:active{ transform:scale(.97); }
+  .chip-ko{ font-size:clamp(11px,1.9vw,15px); font-weight:700; color:#1e293b; }
+  .chip-ru{ font-size:clamp(8.5px,1.4vw,11px); color:var(--muted); margin-top:1px; }
+
+  .actions{
+    display:flex; flex-wrap:wrap; gap:clamp(5px,1vw,10px);
+    margin-top:clamp(10px,1.8vw,18px);
+  }
+  .btn{
+    border:none; border-radius:11px; cursor:pointer;
+    font-family:inherit; font-weight:700;
+    font-size:clamp(11px,1.8vw,15px);
+    padding:clamp(7px,1.3vw,12px) clamp(10px,2vw,20px);
+    transition:.18s;
+    color:#fff;
+  }
+  .btn:active{ transform:scale(.97); }
+  .btn.check{ background:var(--primary); box-shadow:0 4px 14px rgba(79,110,247,.35); }
+  .btn.check:hover{ background:var(--primary-d); }
+  .btn.show{ background:#94a3b8; }
+  .btn.show:hover{ background:#7c8ca1; }
+  .btn.speak{ background:#22c55e; }
+  .btn.speak:hover{ background:#16a34a; }
+  .btn.slow{ background:#f59e0b; }
+  .btn.slow:hover{ background:#d97706; }
+  .btn.clear{ background:#e2e8f0; color:#475569; }
+  .btn.clear:hover{ background:#cbd5e1; }
+
+  .feedback{
+    margin-top:clamp(8px,1.5vw,14px);
+    padding:clamp(7px,1.3vw,12px) clamp(9px,1.6vw,15px);
+    border-radius:11px;
+    font-size:clamp(11.5px,1.9vw,15px);
+    font-weight:600;
+    display:none;
+    word-break:break-word;
+    line-height:1.4;
+  }
+  .feedback.ok{ display:block; background:#dcfce7; color:#15803d; border:1.5px solid #86efac; }
+  .feedback.err{ display:block; background:#fee2e2; color:#b91c1c; border:1.5px solid #fca5a5; }
+  .feedback.info{ display:block; background:#fef3c7; color:#92400e; border:1.5px solid #fcd34d; }
+
+  /* ================= ПРОГРЕСС ================= */
+  .progress{
+    display:flex; flex-wrap:wrap; gap:clamp(3px,.7vw,6px);
+    justify-content:center;
+    margin-top:clamp(9px,1.6vw,18px);
+  }
+  .pdot{
+    width:clamp(16px,3.2vw,26px); height:clamp(16px,3.2vw,26px);
+    border-radius:50%;
+    border:2px solid #cbd5e1;
+    background:#fff;
+    cursor:pointer;
+    font-size:clamp(8px,1.4vw,11px);
+    font-weight:800; color:#94a3b8;
+    display:flex; align-items:center; justify-content:center;
+    transition:.15s; padding:0;
+    font-family:inherit;
+  }
+  .pdot:hover{ border-color:var(--primary); }
+  .pdot.current{ border-color:var(--primary); color:var(--primary); box-shadow:0 0 0 3px rgba(79,110,247,.18); }
+  .pdot.done{ background:var(--ok); border-color:var(--ok); color:#fff; }
+
+  @media (max-width:420px){
+    .rule-block{ flex-direction:row; }
+    .btn{ flex:1 1 40%; justify-content:center; text-align:center; }
+    .chip-ru{ display:none; }
+  }
+  @media (max-width:260px){
+    .chip-ru{ display:none; }
+    .nav{ width:22px; font-size:12px; border-radius:8px; }
+    .rule-title{ font-size:12px; }
+    .btn{ font-size:10px; padding:6px 8px; flex:1 1 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ===== БЛОК ПРАВИЛА ===== -->
+  <div class="rule-block">
+    <button class="nav" id="prevBtn" title="Предыдущее правило">←</button>
+    <div class="rule-content">
+      <div class="rule-num" id="ruleNum"></div>
+      <h2 class="rule-title" id="ruleTitle"></h2>
+      <div class="rule-formula" id="ruleFormula"></div>
+      <div class="rule-text" id="ruleText"></div>
+    </div>
+    <button class="nav" id="nextBtn" title="Следующее правило">→</button>
+  </div>
+
+  <!-- ===== ПЕРЕКЛЮЧАТЕЛЬ БЛОКОВ ===== -->
+  <div class="block-dots" id="blockDots"></div>
+
+  <!-- ===== ЗАДАНИЕ ===== -->
+  <div class="card">
+    <div class="counter" id="counter"></div>
+    <div class="ru-sentence" id="ruSentence"></div>
+
+    <textarea id="answerInput" placeholder="Напишите предложение на корейском…" spellcheck="false"></textarea>
+
+    <div class="bank-title">Слова для составления (нажмите, чтобы вставить)</div>
+    <div class="word-bank" id="wordBank"></div>
+
+    <div class="actions">
+      <button class="btn check" id="checkBtn">Проверить</button>
+      <button class="btn show" id="showBtn">Показать ответ</button>
+      <button class="btn speak" id="speakBtn">🔊 Озвучить</button>
+      <button class="btn slow" id="slowBtn">🐢 Медленно</button>
+      <button class="btn clear" id="clearBtn">Очистить</button>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+  </div>
+
+  <!-- ===== ПРОГРЕСС ===== -->
+  <div class="progress" id="progress"></div>
+</div>
+ <div class="perehod">
+        <a href="/index/index_teksts.html" class="nav-link">
+            <img src="/image/vlevo2.svg" alt=""></a>
+        <a href="/index.html" class="nav-link">
+         
+            <img src="/image/vpravo2.svg" alt="">
+        </a>
+    </div>
+<script>
+/* =====================================================================
+   ДАННЫЕ ТРЕНАЖЁРА
+   ===================================================================== */
+const DATA = [
+
+/* ============ БЛОК 1: ДЕЙСТВИЕ ПРЕДШЕСТВУЕТ ============ */
+{
+  title: "Деепричастие предшествования",
+  formula: "основа предикатива + 아서 / 어서 / 여서",
+  rule: `<b>Основное значение:</b> действие предшествует другому действию.
+         <br>Особенно показательно в предложениях с <b>глаголами движения</b>
+         [невозможно совершить одно действие без другого].`,
+  sentences: [
+    {
+      ru: "Я иду в магазин и покупаю конфеты.",
+      answers: ["나는 가게에 가서 사탕을 삽니다","저는 가게에 가서 사탕을 사요","나는 가게에 가서 사탕을 사요"],
+      words: [{ko:"나",ru:"я"},{ko:"가게",ru:"магазин"},{ko:"가다",ru:"идти"},{ko:"사탕",ru:"конфета"},{ko:"사다",ru:"покупать"}]
+    },
+    {
+      ru: "Пойдём на улицу и погуляем.",
+      answers: ["밖으로 나가서 산책을 합시다","밖에 나가서 산책을 해요","밖으로 나가서 산책을 해요"],
+      words: [{ko:"밖",ru:"улица"},{ko:"나가다",ru:"выходить"},{ko:"산책",ru:"прогулка"},{ko:"하다",ru:"делать"}]
+    },
+    {
+      ru: "Я иду домой и отдыхаю.",
+      answers: ["집에 가서 쉬어요","집에 가서 쉽니다","저는 집에 가서 쉬어요","나는 집에 가서 쉬어요"],
+      words: [{ko:"집",ru:"дом"},{ko:"가다",ru:"идти"},{ko:"쉬다",ru:"отдыхать"}]
+    },
+    {
+      ru: "Я иду в столовую и ем.",
+      answers: ["식당에 가서 밥을 먹어요","식당에 가서 밥을 먹습니다"],
+      words: [{ko:"식당",ru:"столовая"},{ko:"가다",ru:"идти"},{ko:"밥",ru:"еда"},{ko:"먹다",ru:"есть"}]
+    },
+    {
+      ru: "Я иду в школу и учусь.",
+      answers: ["학교에 가서 공부해요","학교에 가서 공부합니다"],
+      words: [{ko:"학교",ru:"школа"},{ko:"가다",ru:"идти"},{ko:"공부하다",ru:"учиться"}]
+    },
+    {
+      ru: "Я иду в парк и читаю книгу.",
+      answers: ["공원에 가서 책을 읽어요","공원에 가서 책을 읽습니다"],
+      words: [{ko:"공원",ru:"парк"},{ko:"가다",ru:"идти"},{ko:"책",ru:"книга"},{ko:"읽다",ru:"читать"}]
+    },
+    {
+      ru: "Я иду в банк и меняю деньги.",
+      answers: ["은행에 가서 돈을 바꿔요","은행에 가서 돈을 바꿉니다"],
+      words: [{ko:"은행",ru:"банк"},{ko:"가다",ru:"идти"},{ko:"돈",ru:"деньги"},{ko:"바꾸다",ru:"менять"}]
+    },
+    {
+      ru: "Я иду на кухню и пью воду.",
+      answers: ["부엌에 가서 물을 마셔요","부엌에 가서 물을 마십니다"],
+      words: [{ko:"부엌",ru:"кухня"},{ko:"가다",ru:"идти"},{ko:"물",ru:"вода"},{ko:"마시다",ru:"пить"}]
+    },
+    {
+      ru: "Мы идём в кино и смотрим фильм.",
+      answers: ["우리는 극장에 가서 영화를 봐요","우리는 영화관에 가서 영화를 봐요","극장에 가서 영화를 봐요"],
+      words: [{ko:"우리",ru:"мы"},{ko:"극장",ru:"кинотеатр"},{ko:"가다",ru:"идти"},{ko:"영화",ru:"фильм"},{ko:"보다",ru:"смотреть"}]
+    },
+    {
+      ru: "Я иду на рынок и покупаю фрукты.",
+      answers: ["시장에 가서 과일을 사요","시장에 가서 과일을 삽니다"],
+      words: [{ko:"시장",ru:"рынок"},{ko:"가다",ru:"идти"},{ko:"과일",ru:"фрукты"},{ko:"사다",ru:"покупать"}]
+    }
+  ]
+},
+
+/* ============ БЛОК 2: ПРИЧИНА ============ */
+{
+  title: "Значение причины",
+  formula: "основа предикатива + 아서 / 어서 / 여서",
+  rule: `<b>Значение:</b> причина. Второе действие происходит <b>из-за</b> первого.
+         <br>Часто переводится как «поэтому», «потому что», «так как».`,
+  sentences: [
+    {
+      ru: "Я не знаю дорогу, поэтому спрашиваю.",
+      answers: ["길을 몰라서 물어봐요", "길을 몰라서 물어봅니다"],
+      words: [{ko:"길",ru:"дорога"},{ko:"모르다",ru:"не знать"},{ko:"물어보다",ru:"спрашивать"}]
+    },
+    {
+      ru: "Я проспал, поэтому опоздал.",
+      answers: ["늦잠을 자서 늦었어요","늦잠을 자서 늦었습니다"],
+      words: [{ko:"늦잠을 자다",ru:"проспать"},{ko:"늦다",ru:"опаздывать"}]
+    },
+    {
+      ru: "Сегодня холодно, поэтому наденьте пальто.",
+      answers: ["오늘은 추워서 외투를 입으세요"],
+      words: [{ko:"오늘",ru:"сегодня"},{ko:"춥다",ru:"холодный"},{ko:"외투",ru:"пальто"},{ko:"입다",ru:"надевать"}]
+    },
+    {
+      ru: "Я голоден, поэтому давайте поедим вместе.",
+      answers: ["배가 고파서 같이 먹어요","배가 고파서 같이 밥을 먹어요","배가 고파서 같이 먹읍시다"],
+      words: [{ko:"배",ru:"живот"},{ko:"고프다",ru:"быть голодным"},{ko:"같이",ru:"вместе"},{ko:"먹다",ru:"есть"}]
+    },
+    {
+      ru: "Мне было скучно, поэтому я смотрел телевизор.",
+      answers: ["심심해서 텔레비전을 봤어요","심심해서 텔레비전을 보았어요"],
+      words: [{ko:"심심하다",ru:"скучно"},{ko:"텔레비전",ru:"телевизор"},{ko:"보다",ru:"смотреть"}]
+    },
+    {
+      ru: "Я устал, поэтому рано лёг спать.",
+      answers: ["피곤해서 일찍 잤어요","피곤해서 일찍 잤습니다"],
+      words: [{ko:"피곤하다",ru:"устать"},{ko:"일찍",ru:"рано"},{ko:"자다",ru:"спать"}]
+    },
+    {
+      ru: "У меня болят ноги, поэтому я еду на автобусе.",
+      answers: ["다리가 아파서 버스를 타요","다리가 아파서 버스를 탑니다"],
+      words: [{ko:"다리",ru:"нога"},{ko:"아프다",ru:"болеть"},{ko:"버스",ru:"автобус"},{ko:"타다",ru:"садиться (на транспорт)"}]
+    },
+    {
+      ru: "У меня не было времени, поэтому я взял такси.",
+      answers: ["시간이 없어서 택시를 탔어요","시간이 없어서 택시를 탔습니다"],
+      words: [{ko:"시간",ru:"время"},{ko:"없다",ru:"не быть"},{ko:"택시",ru:"такси"},{ko:"타다",ru:"садиться"}]
+    },
+    {
+      ru: "Я забыл зонт, поэтому промок.",
+      answers: ["우산을 잊어서 옷이 젖었어요", "우산을 잊어서 옷이 젖었습니다"],
+      words: [{ko:"우산",ru:"зонт"},{ko:"잊다",ru:"забывать"},{ko:"옷",ru:"одежда"},{ko:"젖다",ru:"намокнуть"}]
+    },
+    {
+      ru: "Я болею, поэтому иду домой.",
+      answers: ["몸이 아파서 집에 가요","몸이 아파서 집에 갑니다"],
+      words: [{ko:"몸",ru:"тело"},{ko:"아프다",ru:"болеть"},{ko:"집",ru:"дом"},{ko:"가다",ru:"идти"}]
+    }
+  ]
+},
+
+/* ============ БЛОК 3: БЛАГОДАРНОСТЬ ============ */
+{
+  title: "Выражение благодарности",
+  formula: "основа + 아서 / 어서 / 여서 + 고맙다 / 감사하다",
+  rule: `<b>Значение:</b> благодарность за какой-либо поступок.
+         <br>Формула: основа предикатива + 아서 / 어서 / 여서 + <b>고맙다 / 감사하다</b>.
+         <br>Переводится: «Спасибо за то, что…».`,
+  sentences: [
+    {
+      ru: "Спасибо, что помогли моему отцу.",
+      answers: ["아버지를 도와주셔서 감사합니다","아버지를 도와주셔서 고맙습니다"],
+      words: [{ko:"아버지",ru:"отец"},{ko:"도와주다",ru:"помогать"},{ko:"감사하다",ru:"благодарить"}]
+    },
+    {
+      ru: "Спасибо, что пришли.",
+      answers: ["와서 감사합니다","와서 고마워요","와서 고맙습니다"],
+      words: [{ko:"오다",ru:"приходить"},{ko:"감사하다",ru:"благодарить"}]
+    },
+    {
+      ru: "Спасибо, что научили меня.",
+      answers: ["가르쳐 주셔서 고맙습니다","가르쳐 주셔서 감사합니다"],
+      words: [{ko:"가르치다",ru:"учить"},{ko:"고맙다",ru:"быть благодарным"}]
+    },
+    {
+      ru: "Спасибо, что подождали.",
+      answers: ["기다려 주셔서 감사합니다","기다려 주셔서 고맙습니다"],
+      words: [{ko:"기다리다",ru:"ждать"},{ko:"감사하다",ru:"благодарить"}]
+    },
+    {
+      ru: "Спасибо, что пригласили.",
+      answers: ["초대해 주셔서 감사합니다","초대해 주셔서 고맙습니다"],
+      words: [{ko:"초대하다",ru:"приглашать"},{ko:"감사하다",ru:"благодарить"}]
+    },
+    {
+      ru: "Спасибо, что ответили.",
+      answers: ["대답해 주셔서 고마워요","대답해 주셔서 감사합니다"],
+      words: [{ko:"대답하다",ru:"отвечать"},{ko:"고맙다",ru:"быть благодарным"}]
+    },
+    {
+      ru: "Спасибо, что помогли.",
+      answers: ["도와주셔서 감사합니다","도와주셔서 고마워요"],
+      words: [{ko:"돕다",ru:"помогать"},{ko:"감사하다",ru:"благодарить"}]
+    },
+    {
+      ru: "Спасибо, что одолжили мне книгу.",
+      answers: ["책을 빌려 주셔서 고마워요","책을 빌려 주셔서 감사합니다"],
+      words: [{ko:"책",ru:"книга"},{ko:"빌리다",ru:"одалживать"},{ko:"고맙다",ru:"быть благодарным"}]
+    },
+    {
+      ru: "Спасибо, что позвонили.",
+      answers: ["전화해 주셔서 감사합니다","전화해 주셔서 고맙습니다"],
+      words: [{ko:"전화하다",ru:"звонить"},{ko:"감사하다",ru:"благодарить"}]
+    },
+    {
+      ru: "Спасибо, что пришли на мой день рождения.",
+      answers: ["제 생일 파티에 와 주셔서 감사합니다","생일 파티에 와 주셔서 감사합니다"],
+      words: [{ko:"생일",ru:"день рождения"},{ko:"파티",ru:"вечеринка"},{ko:"오다",ru:"приходить"},{ko:"감사하다",ru:"благодарить"}]
+    }
+  ]
+},
+
+/* ============ БЛОК 4: ИЗВИНЕНИЯ ============ */
+{
+  title: "Принесение извинений",
+  formula: "основа + 아서 / 어서 / 여서 + 미안하다 / 죄송하다",
+  rule: `<b>Значение:</b> извинение за какой-либо поступок.
+         <br>Формула: основа предикатива + 아서 / 어서 / 여서 + <b>미안하다 / 죄송하다</b>.
+         <br>Переводится: «Извините за то, что…».`,
+  sentences: [
+    {
+      ru: "Извините, что не знал.",
+      answers: ["몰라서 미안합니다", "몰라서 미안해요", "몰라서 죄송합니다"],
+      words: [{ko:"모르다",ru:"не знать"},{ko:"미안하다",ru:"извиняться"}]
+    },
+    {
+      ru: "Извините, что опоздал.",
+      answers: ["늦어서 미안해요","늦어서 미안합니다","늦어서 죄송합니다"],
+      words: [{ko:"늦다",ru:"опаздывать"},{ko:"미안하다",ru:"извиняться"}]
+    },
+    {
+      ru: "Извините, что не смог прийти.",
+      answers: ["가지 못해서 죄송합니다","가지 못해서 미안해요","가지 못해서 미안합니다"],
+      words: [{ko:"가다",ru:"идти"},{ko:"못하다",ru:"не мочь"},{ko:"죄송하다",ru:"извиняться (вежл.)"}]
+    },
+    {
+      ru: "Извините, что не смог помочь.",
+      answers: ["도와드리지 못해서 죄송합니다","도와주지 못해서 죄송합니다","도와드리지 못해서 미안해요"],
+      words: [{ko:"돕다",ru:"помогать"},{ko:"못하다",ru:"не мочь"},{ko:"죄송하다",ru:"извиняться (вежл.)"}]
+    },
+    {
+      ru: "Извините, что шумлю.",
+      answers: ["시끄러워서 미안해요","시끄러워서 미안합니다","시끄러워서 죄송합니다"],
+      words: [{ko:"시끄럽다",ru:"шумный"},{ko:"미안하다",ru:"извиняться"}]
+    },
+    {
+      ru: "Извините, что не пришёл.",
+      answers: ["안 와서 미안합니다", "안 와서 미안해요", "안 와서 죄송합니다"],
+      words: [{ko:"오다",ru:"приходить"},{ko:"안",ru:"не"},{ko:"미안하다",ru:"извиняться"}]
+    },
+    {
+      ru: "Извините, что не сделал домашнее задание.",
+      answers: ["숙제를 못 해서 미안합니다", "숙제를 못 해서 미안해요", "숙제를 못 해서 죄송합니다"],
+      words: [{ko:"숙제",ru:"домашнее задание"},{ko:"하다",ru:"делать"},{ko:"못하다",ru:"не мочь"},{ko:"미안하다",ru:"извиняться"}]
+    },
+    {
+      ru: "Извините, что не позвонил.",
+      answers: ["전화하지 못해서 미안해요","전화하지 못해서 미안합니다","전화하지 못해서 죄송합니다"],
+      words: [{ko:"전화하다",ru:"звонить"},{ko:"못하다",ru:"не мочь"},{ko:"미안하다",ru:"извиняться"}]
+    },
+    {
+      ru: "Извините, что забыл.",
+      answers: ["잊어버려서 미안합니다", "잊어버려서 미안해요", "잊어버려서 죄송합니다"],
+      words: [{ko:"잊어버리다",ru:"забывать"},{ko:"미안하다",ru:"извиняться"}]
+    },
+    {
+      ru: "Извините, что не смог ответить.",
+      answers: ["대답하지 못해서 죄송합니다","대답하지 못해서 미안합니다"],
+      words: [{ko:"대답하다",ru:"отвечать"},{ko:"못하다",ru:"не мочь"},{ko:"죄송하다",ru:"извиняться (вежл.)"}]
+    }
+  ]
+},
+
+/* ============ БЛОК 5: ПРИЧИНА НЕВОЗМОЖНОСТИ ============ */
+{
+  title: "Причина невозможности сделать что-либо",
+  formula: "основа + 아서 / 어서 / 여서 … 지 못하다",
+  rule: `<b>Значение:</b> причина, по которой <b>невозможно</b> совершить действие.
+         <br>Главное сказуемое выражено конструкцией <b>… 지 못하다</b>
+         («не мочь что-либо сделать»).`,
+  sentences: [
+    {
+      ru: "Я был очень занят, поэтому не смог ответить на звонок.",
+      answers: ["저는 매우 바빠서 전화를 받지 못했어요","나는 바빠서 전화를 받지 못했어요","저는 바빠서 전화를 받지 못했습니다"],
+      words: [{ko:"바쁘다",ru:"быть занятым"},{ko:"전화",ru:"звонок"},{ko:"받다",ru:"получать"},{ko:"못하다",ru:"не мочь"}]
+    },
+    {
+      ru: "У меня болела нога, поэтому я не смог пойти.",
+      answers: ["다리가 아파서 가지 못했어요","다리가 아파서 가지 못했습니다"],
+      words: [{ko:"다리",ru:"нога"},{ko:"아프다",ru:"болеть"},{ko:"가다",ru:"идти"},{ko:"못하다",ru:"не мочь"}]
+    },
+    {
+      ru: "Было шумно, поэтому я не смог заснуть.",
+      answers: ["시끄러워서 잠을 자지 못했어요","시끄러워서 잠을 못 잤어요","시끄러워서 잠을 자지 못했습니다"],
+      words: [{ko:"시끄럽다",ru:"шумный"},{ko:"잠",ru:"сон"},{ko:"자다",ru:"спать"},{ko:"못하다",ru:"не мочь"}]
+    },
+    {
+      ru: "У меня не было денег, поэтому я не смог купить.",
+      answers: ["돈이 없어서 사지 못했어요","돈이 없어서 사지 못했습니다"],
+      words: [{ko:"돈",ru:"деньги"},{ko:"없다",ru:"не быть"},{ko:"사다",ru:"покупать"},{ko:"못하다",ru:"не мочь"}]
+    },
+    {
+      ru: "У меня не было времени, поэтому я не смог поесть.",
+      answers: ["시간이 없어서 밥을 먹지 못했어요","시간이 없어서 밥을 먹지 못했습니다"],
+      words: [{ko:"시간",ru:"время"},{ko:"없다",ru:"не быть"},{ko:"밥",ru:"еда"},{ko:"먹다",ru:"есть"},{ko:"못하다",ru:"не мочь"}]
+    },
+    {
+      ru: "Было холодно, поэтому я не смог выйти на улицу.",
+      answers: ["추워서 밖에 나가지 못했어요","추워서 밖에 나가지 못했습니다"],
+      words: [{ko:"춥다",ru:"холодный"},{ko:"밖",ru:"улица"},{ko:"나가다",ru:"выходить"},{ko:"못하다",ru:"не мочь"}]
+    },
+    {
+      ru: "У меня не было зонта, поэтому я не смог пойти.",
+      answers: ["우산이 없어서 나가지 못했어요","우산이 없어서 나가지 못했습니다"],
+      words: [{ko:"우산",ru:"зонт"},{ko:"없다",ru:"не быть"},{ko:"나가다",ru:"выходить"},{ko:"못하다",ru:"не мочь"}]
+    },
+    {
+      ru: "Я не знал пароль, поэтому не смог войти.",
+      answers: ["비밀번호를 몰라서 들어가지 못했어요","비밀번호를 몰라서 들어가지 못했습니다"],
+      words: [{ko:"비밀번호",ru:"пароль"},{ko:"모르다",ru:"не знать"},{ko:"들어가다",ru:"входить"},{ko:"못하다",ru:"не мочь"}]
+    },
+    {
+      ru: "Я был болен, поэтому не смог прийти на урок.",
+      answers: ["아파서 수업에 가지 못했어요","아파서 수업에 가지 못했습니다"],
+      words: [{ko:"아프다",ru:"болеть"},{ko:"수업",ru:"урок"},{ko:"가다",ru:"идти"},{ko:"못하다",ru:"не мочь"}]
+    },
+    {
+      ru: "У меня не было ручки, поэтому я не смог написать.",
+      answers: ["만년필이 없어서 쓰지 못했어요", "만년필이 없어서 쓰지 못했습니다"],
+      words: [{ko:"만년필",ru:"ручка"},{ko:"없다",ru:"не быть"},{ko:"쓰다",ru:"писать"},{ko:"못하다",ru:"не мочь"}]
+    }
+  ]
+}
+
+];
+
+/* =====================================================================
+   СОСТОЯНИЕ
+   ===================================================================== */
+let bi = 0;   // индекс блока (правила)
+let si = 0;   // индекс предложения
+const done = new Set();   // "bi-si" решённых предложений
+
+const $ = id => document.getElementById(id);
+
+/* =====================================================================
+   ОЗВУЧКА
+   ===================================================================== */
+let koVoice = null;
+function pickVoice(){
+  if(!('speechSynthesis' in window)) return;
+  const vs = speechSynthesis.getVoices();
+  koVoice = vs.find(v => v.lang && v.lang.toLowerCase().startsWith('ko')) || null;
+}
+if('speechSynthesis' in window){
+  pickVoice();
+  speechSynthesis.onvoiceschanged = pickVoice;
+}
+function speak(text, rate){
+  if(!('speechSynthesis' in window)){
+    setFeedback('Озвучка не поддерживается вашим браузером.', 'info');
+    return;
+  }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'ko-KR';
+  if(koVoice) u.voice = koVoice;
+  u.rate = rate || 1;
+  u.pitch = 1;
+  speechSynthesis.speak(u);
+}
+
+/* =====================================================================
+   УТИЛИТЫ
+   ===================================================================== */
+function norm(s){
+  return (s || '')
+    .toLowerCase()
+    .replace(/[.,!?~"'«»…:;\-–—]/g, '')
+    .replace(/\s+/g, '')
+    .trim();
+}
+function setFeedback(text, type){
+  const f = $('feedback');
+  f.textContent = text;
+  f.className = 'feedback ' + type;
+}
+function clearFeedback(){
+  const f = $('feedback');
+  f.textContent = '';
+  f.className = 'feedback';
+}
+
+/* =====================================================================
+   РЕНДЕР ПРАВИЛА
+   ===================================================================== */
+function renderRule(){
+  const b = DATA[bi];
+  $('ruleNum').textContent = `Правило ${bi + 1} из ${DATA.length}`;
+  $('ruleTitle').textContent = b.title;
+  $('ruleFormula').textContent = b.formula;
+  $('ruleText').innerHTML = b.rule;
+
+  $('prevBtn').disabled = (bi === 0);
+  $('nextBtn').disabled = (bi === DATA.length - 1);
+
+  // переключатель блоков
+  const bd = $('blockDots');
+  bd.innerHTML = '';
+  DATA.forEach((blk, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'bdot' + (i === bi ? ' active' : '');
+    btn.textContent = `Правило ${i + 1}`;
+    btn.onclick = () => { bi = i; si = 0; renderAll(); };
+    bd.appendChild(btn);
+  });
+}
+
+/* =====================================================================
+   РЕНДЕР ПРЕДЛОЖЕНИЯ
+   ===================================================================== */
+function renderSentence(){
+  const b = DATA[bi];
+  const s = b.sentences[si];
+
+  $('counter').textContent = `Предложение ${si + 1} / ${b.sentences.length}`;
+  $('ruSentence').textContent = s.ru;
+  $('answerInput').value = '';
+  clearFeedback();
+
+  // банк слов
+  const wb = $('wordBank');
+  wb.innerHTML = '';
+  s.words.forEach(w => {
+    const chip = document.createElement('button');
+    chip.className = 'chip';
+    chip.type = 'button';
+    chip.innerHTML = `<span class="chip-ko">${w.ko}</span><span class="chip-ru">${w.ru}</span>`;
+    chip.onclick = () => insertWord(w.ko);
+    wb.appendChild(chip);
+  });
+
+  renderProgress();
+
+  // на мобильных не форсируем фокус, чтобы не выезжала клавиатура
+  if(window.innerWidth > 700) $('answerInput').focus();
+}
+
+function insertWord(word){
+  const inp = $('answerInput');
+  const v = inp.value.replace(/\s+$/,'');
+  inp.value = v ? v + ' ' + word : word;
+  inp.focus();
+}
+
+/* =====================================================================
+   ПРОГРЕСС (точки по предложениям)
+   ===================================================================== */
+function renderProgress(){
+  const total = DATA[bi].sentences.length;
+  const p = $('progress');
+  p.innerHTML = '';
+  for(let i = 0; i < total; i++){
+    const d = document.createElement('button');
+    d.className = 'pdot';
+    if(i === si) d.classList.add('current');
+    if(done.has(bi + '-' + i)) d.classList.add('done');
+    d.textContent = done.has(bi + '-' + i) ? '✓' : (i + 1);
+    d.onclick = () => { si = i; renderSentence(); };
+    p.appendChild(d);
+  }
+}
+
+/* =====================================================================
+   ПРОВЕРКА
+   ===================================================================== */
+function check(){
+  const s = DATA[bi].sentences[si];
+  const val = $('answerInput').value;
+
+  if(!val.trim()){
+    setFeedback('Сначала напишите предложение на корейском 🙂', 'info');
+    return;
+  }
+
+  const ok = s.answers.some(a => norm(a) === norm(val));
+
+  if(ok){
+    setFeedback('✓ Правильно! 잘했어요! 👍', 'ok');
+    done.add(bi + '-' + si);
+    renderProgress();
+    speak(s.answers[0], 0.62);
+  } else {
+    setFeedback('✗ Пока неверно. Проверьте окончание 아서 / 어서 / 여서 и порядок слов.', 'err');
+  }
+}
+
+function showAnswer(){
+  const s = DATA[bi].sentences[si];
+  setFeedback('Правильный ответ: ' + s.answers[0], 'info');
+  speak(s.answers[0], 0.62);
+}
+
+/* =====================================================================
+   ОБЩИЙ РЕНДЕР
+   ===================================================================== */
+function renderAll(){
+  renderRule();
+  renderSentence();
+}
+
+/* =====================================================================
+   СОБЫТИЯ
+   ===================================================================== */
+$('prevBtn').onclick = () => {
+  if(bi > 0){ bi--; si = 0; renderAll(); }
+};
+$('nextBtn').onclick = () => {
+  if(bi < DATA.length - 1){ bi++; si = 0; renderAll(); }
+};
+$('checkBtn').onclick = check;
+$('showBtn').onclick = showAnswer;
+$('clearBtn').onclick = () => { $('answerInput').value = ''; clearFeedback(); $('answerInput').focus(); };
+$('speakBtn').onclick = () => {
+  const s = DATA[bi].sentences[si];
+  speak(s.answers[0], 0.95);
+};
+$('slowBtn').onclick = () => {
+  const s = DATA[bi].sentences[si];
+  speak(s.answers[0], 0.5);   // медленная озвучка
+};
+
+// Enter = проверить (Shift+Enter = перенос строки)
+$('answerInput').addEventListener('keydown', e => {
+  if(e.key === 'Enter' && !e.shiftKey){
+    e.preventDefault();
+    check();
+  }
+});
+
+// стрелки влево/вправо для навигации по предложениям
+document.addEventListener('keydown', e => {
+  if(document.activeElement === $('answerInput')) return;
+  if(e.key === 'ArrowRight' && si < DATA[bi].sentences.length - 1){ si++; renderSentence(); }
+  if(e.key === 'ArrowLeft'  && si > 0){ si--; renderSentence(); }
+});
+
+/* =====================================================================
+   СТАРТ
+   ===================================================================== */
+renderAll();
+</script>
+</body>
+</html>
