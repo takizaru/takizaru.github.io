@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+     <link rel="stylesheet" href="/styles/style_osnova.css">
+    <link rel="stylesheet" href="/styles/style_game_1.css">
+    <title>Korean Grammar & Trainer</title>
+    <style>
+        :root {
+            --primary: #1b3a5c;
+            --secondary: #4a90e2;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-color: #333;
+            --success: #2ecc71;
+            --error: #e74c3c;
+            --highlight: #f1c40f;
+            --burger-w: 280px;
+            --burger-bottom-h: 300px;
+            --tab-bg: #e6e6fa;
+            --tab-border: #000;
+            --tab-text: #fff;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* ================= АРАБСКИЕ ПЕРЕВОДЫ ================= */
+        .ar {
+            display: block;
+            direction: rtl;
+            text-align: right;
+            font-size: 0.8em;
+            color: #8a8a8a;
+            font-weight: 400;
+            margin-top: 4px;
+            line-height: 1.7;
+            font-family: 'Segoe UI', 'Tahoma', 'Arial', sans-serif;
+        }
+
+        .ar.center { text-align: center; }
+
+        .ar-inline {
+            display: block;
+            direction: rtl;
+            text-align: center;
+            font-size: 0.85em;
+            color: #7f8c8d;
+            margin-top: 3px;
+        }
+
+        /* ================= ШАПКА ================= */
+        header {
+            background: var(--card-bg);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            padding: 15px 0;
+            position: relative;
+            z-index: 1000;
+        }
+
+        header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .burger-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            padding: 10px;
+        }
+
+        .burger-menu div {
+            width: 25px;
+            height: 3px;
+            background-color: var(--primary);
+            border-radius: 2px;
+        }
+
+        .logo { max-height: 40px; }
+        .lk { max-height: 32px; }
+
+        .nav-burger {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            background: var(--card-bg);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .nav-burger.active { display: block; }
+
+        .ul-header {
+            list-style: none;
+            padding: 10px;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .a-header {
+            text-decoration: none;
+            color: var(--primary);
+            font-weight: bold;
+            padding: 10px;
+            display: block;
+        }
+
+        .a-header .ar { color: #95a5a6; font-weight: normal; }
+
+        article {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin: 20px auto 40px;
+            max-width: 1200px;
+        }
+
+        /* ================= ГАРМОШКИ (ЧАСТЬ 1) ================= */
+        .accordion-item {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        .accordion-header {
+            background: #eef4fb;
+            padding: 12px 15px;
+            cursor: pointer;
+            font-weight: bold;
+            color: var(--primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.2s;
+        }
+
+        .accordion-header:hover { background: #e0ebf7; }
+
+        .accordion-header > span { flex: 1; }
+
+        .accordion-header .ar {
+            color: #7f8c8d;
+            font-weight: normal;
+            text-align: left;
+            direction: rtl;
+        }
+
+        .accordion-header::after {
+            content: '▼';
+            font-size: 0.8em;
+            transition: transform 0.3s;
+            margin-left: 10px;
+        }
+
+        .accordion-item.active .accordion-header::after {
+            transform: rotate(-180deg);
+        }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            background: #fff;
+        }
+
+        .accordion-item.active .accordion-content {
+            max-height: 1500px;
+            transition: max-height 0.5s ease-in;
+        }
+
+        .accordion-inner { padding: 15px; }
+
+        .formula-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #f9f9f9;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 1.1rem;
+        }
+
+        .formula-row .highlight { color: #e74c3c; font-weight: bold; }
+
+        /* ================= ТРЕНАЖЁР ================= */
+        .trainer {
+            margin-top: 30px;
+            border-top: 2px dashed #ccc;
+            padding-top: 20px;
+        }
+
+        .trainer-task {
+            font-size: 1.3rem;
+            font-weight: bold;
+            text-align: center;
+            color: #d35400;
+            margin-bottom: 4px;
+        }
+
+        .trainer-task-ar {
+            font-size: 1.15rem;
+            text-align: center;
+            color: #566573;
+            direction: rtl;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .trainer-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .trainer-block {
+            background: #f9fbfd;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .trainer-block h4 { text-align: center; margin-top: 0; color: var(--primary); }
+
+        .drop-zone {
+            min-height: 60px;
+            border: 2px dashed #b9c6d6;
+            border-radius: 8px;
+            padding: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-content: flex-start;
+            background: #fff;
+            margin-bottom: 15px;
+        }
+
+        .pool-zone {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            background: #fff;
+            padding: 8px;
+            border-radius: 8px;
+        }
+
+        .puzzle {
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            border: 1px solid #ccc;
+            background: #fff;
+            color: #000;
+            box-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        /* === ВСЕ ФИШКИ БЕЛЫЕ, ТЕКСТ ЧЁРНЫЙ === */
+        .puzzle.word,
+        .puzzle.suffix,
+        .puzzle.distractor,
+        .puzzle.merged,
+        .puzzle.in-zone {
+            background: #fff;
+            border-color: #ccc;
+            color: #000;
+        }
+
+        .puzzle.merged { font-weight: bold; }
+        .puzzle.in-zone { cursor: pointer; }
+
+        .trainer-buttons { display: flex; justify-content: center; gap: 15px; margin-top: 20px; flex-wrap: wrap; }
+
+        .btn { padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; background: var(--primary); color: white; font-size: 1rem;}
+        .btn.secondary { background: #95a5a6; }
+        .btn-audio { background: #3498db; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; margin: 0 5px; font-size: 0.9rem;}
+
+        /* ================= КРУГЛЫЕ СТРЕЛКИ НАВИГАЦИИ (СТЕКЛО) ================= */
+        .page-arrow {
+            position: fixed;
+            top: 60%;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.18), inset 0 1px 0 rgba(255,255,255,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 150;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            transition: background 0.3s, transform 0.2s;
+            user-select: none;
+        }
+
+        .page-arrow:hover {
+            background: rgba(255, 255, 255, 0.4);
+            transform: scale(1.08);
+        }
+
+        .page-arrow:active {
+            transform: scale(0.95);
+        }
+
+        .page-arrow.prev { left: 18px; }
+        .page-arrow.next { right: 18px; }
+        .page-arrow.hidden { display: none; }
+
+        /* ================= БУРГЕРЫ ================= */
+        .left-burger,
+        .right-burger,
+        .bottom-burger {
+            position: fixed;
+            background: var(--card-bg);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            z-index: 100;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 20px;
+            border-radius: 2px;
+            width: var(--burger-w);
+            font-size: 0.95rem;
+            overflow-y: auto;
+            max-height: 70vh;
+        }
+
+        .left-burger h4, .right-burger h4, .bottom-burger h4 {
+            margin-top: 0; margin-bottom: 10px; color: var(--primary);
+            border-bottom: 2px solid #eee; padding-bottom: 5px; font-size: 1.05rem;
+        }
+
+        .left-burger h4 .ar, .right-burger h4 .ar, .bottom-burger h4 .ar {
+            font-size: 0.85rem; color: #7f8c8d; font-weight: normal;
+        }
+
+        .left-burger p, .right-burger p, .bottom-burger p {
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .left-burger .korean-text, .right-burger .korean-text, .bottom-burger .korean-text {
+            padding: 8px 0; border-bottom: 1px dashed #eee; cursor: pointer;
+        }
+
+        .left-burger { left: calc(-1 * var(--burger-w) - 20px); top: 20%; }
+        .left-burger.open { transform: translateX(calc(var(--burger-w) + 20px)); }
+
+        .right-burger { right: calc(-1 * var(--burger-w) - 20px); top: 20%; }
+        .right-burger.open { transform: translateX(calc(-1 * (var(--burger-w) + 20px))); }
+
+        .bottom-burger {
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%) translateY(100%);
+            width: 80%;
+            max-width: 500px;
+        }
+        .bottom-burger.open {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* ================= ЗАКЛАДКИ «ВАЖНО» ================= */
+        .left-tab, .right-tab, .bottom-tab {
+            position: fixed;
+            background: var(--tab-bg);
+            border: 2px solid var(--tab-border);
+            color: var(--tab-text);
+            font-weight: 900;
+            font-size: 0.45rem;
+            cursor: pointer;
+            z-index: 101;
+            opacity: 0.6;
+            transition: opacity 0.3s, transform 0.3s;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            letter-spacing: 1px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            min-width: 10px;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .left-tab:hover, .right-tab:hover, .bottom-tab:hover { opacity: 1; }
+
+        .left-tab {
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%) rotate(0deg);
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            padding: 15px 2px;
+            border-left: none;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .right-tab {
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%) rotate(0deg);
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            padding: 15px 2px;
+            border-right: none;
+            border-radius: 10px 0 0 10px;
+        }
+
+        .bottom-tab {
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 4px 15px;
+            border-bottom: none;
+            border-radius: 10px 10px 0 0;
+        }
+
+        .tab-ar { font-size: 0.75em; opacity: 0.85; }
+
+        .left-tab.hidden-tab { transform: translateY(-50%) translateX(-100%) rotate(180deg); opacity: 0; pointer-events: none; }
+        .right-tab.hidden-tab { transform: translateY(-50%) translateX(100%) rotate(0deg); opacity: 0; pointer-events: none; }
+        .bottom-tab.hidden-tab { transform: translateX(-50%) translateY(100%); opacity: 0; pointer-events: none; }
+
+        /* ================= ЧАСТЬ 2: КАРУСЕЛЬ ================= */
+        .burger-part2 { display: none; }
+
+        .carousel-wrapper {
+            position: relative;
+            width: 100%;
+            padding: 10px 0;
+            background: #fff;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .carousel-desktop {
+            display: flex;
+            width: max-content;
+            gap: 20px;
+            animation: scroll-horizontal 25s linear infinite;
+        }
+
+        .carousel-desktop:hover { animation-play-state: paused; }
+
+        @keyframes scroll-horizontal {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .carousel-mobile {
+            display: none;
+            height: 350px;
+            overflow: hidden;
+        }
+
+        .carousel-mobile-track {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            animation: scroll-vertical 20s linear infinite;
+        }
+
+        .carousel-mobile:hover .carousel-mobile-track { animation-play-state: paused; }
+
+        @keyframes scroll-vertical {
+            0% { transform: translateY(-50%); }
+            100% { transform: translateY(0); }
+        }
+
+        .card {
+            width: 240px;
+            height: 240px;
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 15px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            flex-shrink: 0;
+        }
+
+        .card:hover {
+            transform: scale(1.03);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-color: var(--primary);
+        }
+
+        .card h4 { margin: 0; color: var(--primary); font-size: 1.35rem; pointer-events: none; }
+        .card p { margin: 6px 0 0; font-size: 1.05rem; color: #555; pointer-events: none; }
+        .card .ar { pointer-events: none; font-size: 0.9rem; margin-top: 8px; }
+
+        /* ================= ДЕТАЛЬНЫЙ ПРОСМОТР ================= */
+        .detail-view {
+            display: none;
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 1px solid #e0e0e0;
+            animation: fadeIn 0.3s ease;
+            margin-bottom: 20px;
+            font-size: 1.05rem;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .detail-view h3 { margin-top: 0; color: var(--primary); text-align: center; padding-bottom: 10px; border-bottom: 2px solid #eee; font-size: 1.4rem;}
+
+        /* === ФОН КАРТОЧЕК «ЧЕРЕДОВАНИЕ» — НЕЖНЫЙ МОРСКОЙ ЗЕЛЁНЫЙ === */
+        .ex-block {
+            background: #d4ebe6;
+            padding: 14px;
+            border-radius: 6px;
+            margin: 10px 0;
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .ex-arrow { color: #888; font-weight: bold; }
+        .error-text { color: var(--error); font-weight: bold; margin-top: 15px; font-size: 1.15rem; }
+
+        .btn-back {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: background 0.2s;
+        }
+        .btn-back:hover { background: var(--primary); }
+
+        /* ================= АДАПТАЦИЯ ================= */
+        @media (max-width: 768px) {
+            :root {
+                --burger-w: 70vw;
+            }
+            article { padding: 10px; }
+            .trainer-grid { grid-template-columns: 1fr; }
+            div[style*="grid-template-columns: 1fr 1fr"] { grid-template-columns: 1fr !important; }
+            .left-tab, .right-tab { font-size: 0.6rem; padding: 10px 2px; }
+            .bottom-tab { font-size: 0.6rem; padding: 4px 10px; }
+
+            .carousel-desktop { display: none; }
+            .carousel-mobile { display: block; }
+
+            .card {
+                width: 100%;
+                height: auto;
+                aspect-ratio: 1 / 1;
+            }
+
+            .page-arrow {
+                width: 46px;
+                height: 46px;
+                font-size: 1.2rem;
+                top: auto;
+                bottom: 30px;
+            }
+            .page-arrow.prev { left: 10px; }
+            .page-arrow.next { right: 10px; }
+        }
+
+        @media (max-width: 360px) {
+            .container { padding: 0 10px; }
+            .left-burger, .right-burger, .bottom-burger { padding: 15px; }
+            .accordion-header { font-size: 0.9rem; padding: 10px; }
+            .formula-row { font-size: 0.95rem; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="container">
+            <div class="burger-menu" id="burgerMenu">
+                <div></div><div></div><div></div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <article>
+            <div class="burger">
+                <!-- ==================== ЧАСТЬ 1 ==================== -->
+                <div class="burger-part1">
+
+                    <div class="accordion-item" style="margin-bottom: 20px;">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <span>Интонация и стиль общения (нажми, чтобы прочитать)
+                                <span class="ar">التنغيم وأسلوب التواصل (اضغط للقراءة)</span>
+                            </span>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="accordion-inner">
+                                <p><b>Формально-вежливый стиль (ㅂ니다/습니다)</b> используется в общении с незнакомыми людьми, старшими по возрасту/должности, учителями, в официальной обстановке.</p>
+                                <p class="ar"><b>الأسلوب الرسمي المهذّب (ㅂ니다/습니다)</b> يُستخدم في التواصل مع الغرباء، ومن هم أكبر سنًّا أو أعلى منصبًا، والمعلّمين، وفي المواقف الرسمية.</p>
+                                <ul>
+                                    <li><b>Утверждение:</b> Интонация <b>падающая</b> ⤵ (집에 갑니다.)
+                                        <span class="ar"><b>الإثبات:</b> نغمة <b>هابطة</b> ⤵ (집에 갑니다.)</span>
+                                    </li>
+                                    <li><b>Вопрос:</b> Интонация <b>с повышением</b> ⤴ (집에 갑니까?)
+                                        <span class="ar"><b>السؤال:</b> نغمة <b>صاعدة</b> ⤴ (집에 갑니까؟)</span>
+                                    </li>
+                                    <li><b>Повеление:</b> Интонация <b>короткая</b>, отрывистая 🗣️ (집에 가십시오!)
+                                        <span class="ar"><b>الأمر:</b> نغمة <b>قصيرة</b> وحادّة 🗣️ (집에 가십시오!)</span>
+                                    </li>
+                                    <li><b>Приглашение:</b> Интонация <b>протянутая</b>, плавная 🎵 (집에 갑시다.)
+                                        <span class="ar"><b>الدعوة:</b> نغمة <b>ممدودة</b> وسلسة 🎵 (집에 갑시다.)</span>
+                                    </li>
+                                </ul>
+
+                                <hr style="border: 1px dashed #ccc; margin: 20px 0;">
+
+                                <p><b>Разговорно-вежливый стиль (아요 / 어요 / 여요 (해요))</b> используется в повседневном общении с людьми равного возраста, знакомыми, коллегами или с теми, кто младше вас, но в вежливой форме. Это самый распространенный стиль в Корее.</p>
+                                <p class="ar"><b>الأسلوب العامّي المهذّب (아요 / 어요 / 여요 (해요))</b> يُستخدم في التواصل اليومي مع من هم في مثل عمرك، والمعارف، والزملاء، أو من هم أصغر منك مع الحفاظ على صيغة مؤدّبة. وهو الأكثر شيوعًا في كوريا.</p>
+                                <ul>
+                                    <li><b>Утверждение:</b> Интонация <b>спокойная, падающая</b> ⤵ (집에 가요.)
+                                        <span class="ar"><b>الإثبات:</b> نغمة <b>هادئة هابطة</b> ⤵ (집에 가요.)</span>
+                                    </li>
+                                    <li><b>Вопрос:</b> Интонация <b>с заметным повышением в конце</b> ⤴ (집에 가요?)
+                                        <span class="ar"><b>السؤال:</b> نغمة <b>صاعدة بشكل واضح في النهاية</b> ⤴ (집에 가요؟)</span>
+                                    </li>
+                                    <li><b>Повеление / Просьба:</b> Используется форма <b>(으)세요</b>, интонация <b>мягкая</b> 🗣️ (집에 가세요.)
+                                        <span class="ar"><b>الأمر / الطلب:</b> تُستخدم صيغة <b>(으)세요</b> بنغمة <b>لطيفة</b> 🗣️ (집에 가세요.)</span>
+                                    </li>
+                                    <li><b>Приглашение:</b> Мягкая, вопросительная интонация 🎵 (우리 집에 갈까요? / 우리 집에 가요.)
+                                        <span class="ar"><b>الدعوة:</b> نغمة لطيفة استفهامية 🎵 (우리 집에 갈까요؟ / 우리 집에 가요.)</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div>
+                            <h3 style="text-align: center;">Формально-вежливый стиль
+                                <span class="ar center">الأسلوب الرسمي المهذّب</span>
+                            </h3>
+                            <div class="accordion-item">
+                                <div class="accordion-header" onclick="toggleAccordion(this)">
+                                    <span>Утверждение: ㅂ니다 / 습니다
+                                        <span class="ar">الإثبات: ㅂ니다 / 습니다</span>
+                                    </span>
+                                </div>
+                                <div class="accordion-content"><div class="accordion-inner">
+                                    <div class="formula-row"><span>가다</span><span>→</span><span>가 + <b>ㅂ니다</b></span><span>=</span><span class="highlight">갑니다</span></div>
+                                    <div class="formula-row"><span>먹다</span><span>→</span><span>먹 + <b>습니다</b></span><span>=</span><span class="highlight">먹습니다</span></div>
+                                </div></div>
+                            </div>
+                            <div class="accordion-item">
+                                <div class="accordion-header" onclick="toggleAccordion(this)">
+                                    <span>Вопрос: ㅂ니까 / 습니까
+                                        <span class="ar">السؤال: ㅂ니까 / 습니까</span>
+                                    </span>
+                                </div>
+                                <div class="accordion-content"><div class="accordion-inner">
+                                    <div class="formula-row"><span>가다</span><span>→</span><span>가 + <b>ㅂ니까?</b></span><span>=</span><span class="highlight">갑니까?</span></div>
+                                    <div class="formula-row"><span>먹다</span><span>→</span><span>먹 + <b>습니까?</b></span><span>=</span><span class="highlight">먹습니까?</span></div>
+                                </div></div>
+                            </div>
+                            <div class="accordion-item">
+                                <div class="accordion-header" onclick="toggleAccordion(this)">
+                                    <span>Повеление: 십시오 / 으십시오
+                                        <span class="ar">الأمر: 십시오 / 으십시오</span>
+                                    </span>
+                                </div>
+                                <div class="accordion-content"><div class="accordion-inner">
+                                    <div class="formula-row"><span>가다</span><span>→</span><span>가 + <b>십시오</b></span><span>=</span><span class="highlight">가십시오</span></div>
+                                    <div class="formula-row"><span>읽다</span><span>→</span><span>읽 + <b>으십시오</b></span><span>=</span><span class="highlight">읽으십시오</span></div>
+                                </div></div>
+                            </div>
+                            <div class="accordion-item">
+                                <div class="accordion-header" onclick="toggleAccordion(this)">
+                                    <span>Приглашение: ㅂ시다 / 읍시다
+                                        <span class="ar">الدعوة: ㅂ시다 / 읍시다</span>
+                                    </span>
+                                </div>
+                                <div class="accordion-content"><div class="accordion-inner">
+                                    <div class="formula-row"><span>가다</span><span>→</span><span>가 + <b>ㅂ시다</b></span><span>=</span><span class="highlight">갑시다</span></div>
+                                    <div class="formula-row"><span>먹다</span><span>→</span><span>먹 + <b>읍시다</b></span><span>=</span><span class="highlight">먹읍시다</span></div>
+                                </div></div>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 style="text-align: center;">Разговорно-вежливый стиль
+                                <span class="ar center">الأسلوب العامّي المهذّب</span>
+                            </h3>
+                            <div class="accordion-item">
+                                <div class="accordion-header" onclick="toggleAccordion(this)">
+                                    <span>아요 / 어요 / 여요 (해요)
+                                        <span class="ar">اللواحق: 아요 / 어요 / 여요 (해요)</span>
+                                    </span>
+                                </div>
+                                <div class="accordion-content"><div class="accordion-inner">
+                                    <p><b>Правило гармонии гласных:</b></p>
+                                    <p class="ar"><b>قاعدة التناغم الصوتي (الانسجام بين حروف العلة):</b></p>
+                                    <ul style="padding-left: 20px;">
+                                        <li><b>아</b> — если в последнем слоге <b>ㅏ / ㅑ / ㅗ</b>.
+                                            <span class="ar"><b>아</b> — إذا كان حرف العلة في المقطع الأخير <b>ㅏ / ㅑ / ㅗ</b>.</span>
+                                        </li>
+                                        <li><b>여</b> — только к основе <b>하다</b> (하여 [сокр. 해]).
+                                            <span class="ar"><b>여</b> — تُضاف فقط إلى الجذر <b>하다</b> (하여 [مختصرة: 해]).</span>
+                                        </li>
+                                        <li><b>어</b> — все остальные гласные.
+                                            <span class="ar"><b>어</b> — جميع حروف العلة الأخرى.</span>
+                                        </li>
+                                    </ul>
+                                    <div class="formula-row"><span>가다 (ㅏ)</span><span>→</span><span>가 + 아요</span><span>=</span><span class="highlight">가요</span></div>
+                                    <div class="formula-row"><span>오다 (ㅗ)</span><span>→</span><span>오 + 아요</span><span>=</span><span class="highlight">와요</span></div>
+                                    <div class="formula-row"><span>먹다 (ㅓ)</span><span>→</span><span>먹 + 어요</span><span>=</span><span class="highlight">먹어요</span></div>
+                                    <div class="formula-row"><span>하다</span><span>→</span><span>하 + 여요</span><span>=</span><span class="highlight">해요</span></div>
+                                </div></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <section class="trainer">
+                        <div class="trainer-task" id="taskRu">Загрузка...</div>
+                        <div class="trainer-task-ar" id="taskAr">جارٍ التحميل...</div>
+                        <div class="trainer-grid">
+                            <div class="trainer-block">
+                                <h4>ㅂ니다 / 습니다 / ㅂ니까 / 십시오 / ㅂ시다</h4>
+                                <div style="text-align: center; margin-bottom: 10px;">
+                                    <button class="btn-audio" onclick="playTask('formal')">🔊 </button>
+                                </div>
+                                <div class="drop-zone" id="zoneFormal"></div>
+                                <div class="pool-zone" id="poolFormal"></div>
+                            </div>
+                            <div class="trainer-block">
+                                <h4>아요 / 어요 / 해요</h4>
+                                <div style="text-align: center; margin-bottom: 10px;">
+                                    <button class="btn-audio" onclick="playTask('polite')">🔊 </button>
+                                </div>
+                                <div class="drop-zone" id="zonePolite"></div>
+                                <div class="pool-zone" id="poolPolite"></div>
+                            </div>
+                        </div>
+                        <div class="trainer-buttons">
+                            <button class="btn" onclick="checkTrainer()">Проверить<span class="ar center" style="color:#dfe6e9;">تحقّق</span></button>
+                            <button class="btn secondary" onclick="resetTrainer()">Сбросить<span class="ar center" style="color:#ecf0f1;">إعادة</span></button>
+                            <button class="btn secondary" onclick="nextTask()">Следующее<span class="ar center" style="color:#ecf0f1;">التالي</span></button>
+                        </div>
+                        <div id="feedback" style="text-align: center; margin-top: 15px; font-weight: bold; line-height: 1.6;"></div>
+                    </section>
+
+                    <div style="text-align: center; margin: 40px 0; cursor: pointer; color: var(--secondary); font-weight: bold;" onclick="toggleBurger()">
+                        ▼
+                    </div>
+                </div>
+
+                <!-- ==================== ЧАСТЬ 2: КАРУСЕЛЬ ==================== -->
+                <div class="burger-part2">
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <h2>чередования в корнях
+                            <span class="ar center">التناوبات الصوتية في جذور الأفعال</span>
+                        </h2>
+                    </div>
+
+                    <!-- Лента карусели -->
+                    <div class="carousel-wrapper" id="carouselWrapper">
+                        <!-- Десктопная версия -->
+                        <div class="carousel-desktop">
+                            <div class="card" onclick="openDetail(0)"><h4>ㄹ - нуль</h4><p>알다 → 아는 / 압니다</p><span class="ar">ㄹ ← صفر (حذف)</span></div>
+                            <div class="card" onclick="openDetail(1)"><h4>ㄷ - ㄹ</h4><p>묻다 → 물어</p><span class="ar">ㄷ ← ㄹ</span></div>
+                            <div class="card" onclick="openDetail(2)"><h4>ㄹ - ㄹㄹ</h4><p>모르다 → 몰라</p><span class="ar">ㄹ ← ㄹㄹ</span></div>
+                            <div class="card" onclick="openDetail(3)"><h4>ㅂ - 우 - 워/와</h4><p>눕다 → 누워</p><span class="ar">ㅂ ← 우 ← 워/와</span></div>
+                            <div class="card" onclick="openDetail(4)"><h4>ㅅ - нуль</h4><p>붓다 → 부어</p><span class="ar">ㅅ ← صفر (حذف)</span></div>
+                            <div class="card" onclick="openDetail(5)"><h4>ㅡ - нуль</h4><p>아프다 → 아파</p><span class="ar">ㅡ ← صفر (حذف)</span></div>
+
+                            <!-- Дубликаты -->
+                            <div class="card" onclick="openDetail(0)"><h4>ㄹ - нуль</h4><p>알다 → 아는 / 압니다</p><span class="ar">ㄹ ← صفر (حذف)</span></div>
+                            <div class="card" onclick="openDetail(1)"><h4>ㄷ - ㄹ</h4><p>묻다 → 물어</p><span class="ar">ㄷ ← ㄹ</span></div>
+                            <div class="card" onclick="openDetail(2)"><h4>ㄹ - ㄹㄹ</h4><p>모르다 → 몰라</p><span class="ar">ㄹ ← ㄹㄹ</span></div>
+                            <div class="card" onclick="openDetail(3)"><h4>ㅂ - 우 - 워/와</h4><p>눕다 → 누워</p><span class="ar">ㅂ ← 우 ← 워/와</span></div>
+                            <div class="card" onclick="openDetail(4)"><h4>ㅅ - нуль</h4><p>붓다 → 부어</p><span class="ar">ㅅ ← صفر (حذف)</span></div>
+                            <div class="card" onclick="openDetail(5)"><h4>ㅡ - нуль</h4><p>아프다 → 아파</p><span class="ar">ㅡ ← صفر (حذف)</span></div>
+                        </div>
+
+                        <!-- Мобильная версия -->
+                        <div class="carousel-mobile">
+                            <div class="carousel-mobile-track">
+                                <div class="card" onclick="openDetail(0)"><h4>ㄹ - нуль</h4><p>알다 → 아는 / 압니다</p><span class="ar">ㄹ ← صفر (حذف)</span></div>
+                                <div class="card" onclick="openDetail(1)"><h4>ㄷ - ㄹ</h4><p>묻다 → 물어</p><span class="ar">ㄷ ← ㄹ</span></div>
+                                <div class="card" onclick="openDetail(2)"><h4>ㄹ - ㄹㄹ</h4><p>모르다 → 몰라</p><span class="ar">ㄹ ← ㄹㄹ</span></div>
+                                <div class="card" onclick="openDetail(3)"><h4>ㅂ - 우 - 워/와</h4><p>눕다 → 누워</p><span class="ar">ㅂ ← 우 ← 워/와</span></div>
+                                <div class="card" onclick="openDetail(4)"><h4>ㅅ - нуль</h4><p>붓다 → 부어</p><span class="ar">ㅅ ← صفر (حذف)</span></div>
+                                <div class="card" onclick="openDetail(5)"><h4>ㅡ - нуль</h4><p>아프다 → 아파</p><span class="ar">ㅡ ← صفر (حذف)</span></div>
+
+                                <!-- Дубликаты -->
+                                <div class="card" onclick="openDetail(0)"><h4>ㄹ - нуль</h4><p>알다 → 아는 / 압니다</p><span class="ar">ㄹ ← صفر (حذف)</span></div>
+                                <div class="card" onclick="openDetail(1)"><h4>ㄷ - ㄹ</h4><p>묻다 → 물어</p><span class="ar">ㄷ ← ㄹ</span></div>
+                                <div class="card" onclick="openDetail(2)"><h4>ㄹ - ㄹㄹ</h4><p>모르다 → 몰라</p><span class="ar">ㄹ ← ㄹㄹ</span></div>
+                                <div class="card" onclick="openDetail(3)"><h4>ㅂ - 우 - 워/와</h4><p>눕다 → 누워</p><span class="ar">ㅂ ← 우 ← 워/와</span></div>
+                                <div class="card" onclick="openDetail(4)"><h4>ㅅ - нуль</h4><p>붓다 → 부어</p><span class="ar">ㅅ ← صفر (حذف)</span></div>
+                                <div class="card" onclick="openDetail(5)"><h4>ㅡ - нуль</h4><p>아프다 → 아파</p><span class="ar">ㅡ ← صفر (حذف)</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Детальный просмотр -->
+                    <div class="detail-view" id="detailView">
+                        <button class="btn-back" onclick="closeDetail()">← Назад к карточкам
+                            <span class="ar" style="color:#ecf0f1;">العودة إلى البطاقات</span>
+                        </button>
+                        <h3 id="detailTitle"></h3>
+                        <div id="detailContent"></div>
+                    </div>
+
+                    <div style="text-align: center; margin: 40px 0; cursor: pointer; color: var(--secondary); font-weight: bold;" onclick="toggleBurger()">
+                        ▲
+                    </div>
+                </div>
+            </div>
+        </article>
+    </main>
+
+    <!-- ================= ЛЕВЫЙ БУРГЕР (Дательный падеж -에) — 10 предложений ================= -->
+    <div class="left-burger" id="leftBurger">
+        <h4>Дательный падеж (-에)
+            <span class="ar">حالة الجرّ -에 (إلى / في)</span>
+        </h4>
+        <p>Служит признаком обстоятельства:
+            <span class="ar">يُستخدم كعلامة للظرف (الظرف المكاني أو الزماني):</span>
+        </p>
+        <ul style="padding-left: 15px; font-size: 0.85rem; margin-bottom: 10px;">
+            <li><b>а) направления:</b>
+                <span class="ar"><b>أ) الاتجاه:</b></span>
+            </li>
+        </ul>
+        <div class="korean-text" data-korean="나는 학교에 갑니다" onclick="speakEl(this)">
+            <b>나는 학교에 갑니다 — Я иду в школу</b>
+            <span class="ar">أنا أذهب إلى المدرسة</span>
+        </div>
+        <div class="korean-text" data-korean="그는 도서관에 갑니다" onclick="speakEl(this)">
+            <b>그는 도서관에 갑니다 — Он идёт в библиотеку</b>
+            <span class="ar">هو يذهب إلى المكتبة</span>
+        </div>
+        <div class="korean-text" data-korean="우리는 집에 옵니다" onclick="speakEl(this)">
+            <b>우리는 집에 옵니다 — Мы идём домой</b>
+            <span class="ar">نحن نعود إلى المنزل</span>
+        </div>
+        <div class="korean-text" data-korean="친구가 병원에 갑니다" onclick="speakEl(this)">
+            <b>친구가 병원에 갑니다 — Друг идёт в больницу</b>
+            <span class="ar">الصديق يذهب إلى المستشفى</span>
+        </div>
+        <div class="korean-text" data-korean="학생들이 교실에 들어갑니다" onclick="speakEl(this)">
+            <b>학생들이 교실에 들어갑니다 — Студенты входят в класс</b>
+            <span class="ar">الطلاب يدخلون الفصل</span>
+        </div>
+        <div class="korean-text" data-korean="나는 공원에 갑니다" onclick="speakEl(this)">
+            <b>나는 공원에 갑니다 — Я иду в парк</b>
+            <span class="ar">أنا أذهب إلى الحديقة</span>
+        </div>
+
+        <ul style="padding-left: 15px; font-size: 0.85rem; margin-top: 15px; margin-bottom: 10px;">
+            <li><b>б) времени совершения действия:</b>
+                <span class="ar"><b>ب) زمن وقوع الفعل:</b></span>
+            </li>
+        </ul>
+        <div class="korean-text" data-korean="나는 아침에 일어납니다" onclick="speakEl(this)">
+            <b>나는 아침에 일어납니다 — Я встаю утром</b>
+            <span class="ar">أنا أستيقظ في الصباح</span>
+        </div>
+        <div class="korean-text" data-korean="우리는 저녁에 먹습니다" onclick="speakEl(this)">
+            <b>우리는 저녁에 먹습니다 — Мы едим вечером</b>
+            <span class="ar">نحن نأكل في المساء</span>
+        </div>
+        <div class="korean-text" data-korean="그는 밤에 잡니다" onclick="speakEl(this)">
+            <b>그는 밤에 잡니다 — Он спит ночью</b>
+            <span class="ar">هو ينام في الليل</span>
+        </div>
+        <div class="korean-text" data-korean="우리는 오후에 공부합니다" onclick="speakEl(this)">
+            <b>우리는 오후에 공부합니다 — Мы учимся днём</b>
+            <span class="ar">نحن ندرس بعد الظهر</span>
+        </div>
+    </div>
+    <div class="left-tab" id="leftTab" onclick="toggleMiniBurger('leftBurger', 'leftTab', event)">
+        ВАЖНО<br><span class="tab-ar">مهم</span>
+    </div>
+
+    <!-- ================= НИЖНИЙ БУРГЕР (Винительный падеж -을/-를) — 10 предложений ================= -->
+    <div class="bottom-burger" id="bottomBurger">
+        <h4>Винительный падеж (-을/-를)
+            <span class="ar">حالة النصب -을/-를 (المفعول به)</span>
+        </h4>
+        <p>Указывает на прямое дополнение при переходном глаголе (что?):
+            <span class="ar">يدلّ على المفعول به المباشر مع الفعل المتعدّي:</span>
+        </p>
+        <div class="korean-text" data-korean="그는 신문을 읽습니다" onclick="speakEl(this)">
+            <b>그는 신문을 읽습니다 — Он читает газету</b>
+            <span class="ar">هو يقرأ الصحيفة</span>
+        </div>
+        <div class="korean-text" data-korean="나는 사과를 먹습니다" onclick="speakEl(this)">
+            <b>나는 사과를 먹습니다 — Я ем яблоко</b>
+            <span class="ar">أنا آكل تفاحة</span>
+        </div>
+        <div class="korean-text" data-korean="그녀는 물을 마십니다" onclick="speakEl(this)">
+            <b>그녀는 물을 마십니다 — Она пьёт воду</b>
+            <span class="ar">هي تشرب الماء</span>
+        </div>
+        <div class="korean-text" data-korean="우리는 한국어를 공부합니다" onclick="speakEl(this)">
+            <b>우리는 한국어를 공부합니다 — Мы изучаем корейский язык</b>
+            <span class="ar">نحن ندرس اللغة الكورية</span>
+        </div>
+        <div class="korean-text" data-korean="나는 친구를 만납니다" onclick="speakEl(this)">
+            <b>나는 친구를 만납니다 — Я встречаю друга</b>
+            <span class="ar">أنا أقابل صديقًا</span>
+        </div>
+        <div class="korean-text" data-korean="그는 텔레비전을 봅니다" onclick="speakEl(this)">
+            <b>그는 텔레비전을 봅니다 — Он смотрит телевизор</b>
+            <span class="ar">هو يشاهد التلفاز</span>
+        </div>
+        <div class="korean-text" data-korean="학생들이 책을 읽습니다" onclick="speakEl(this)">
+            <b>학생들이 책을 읽습니다 — Студенты читают книгу</b>
+            <span class="ar">الطلاب يقرؤون الكتاب</span>
+        </div>
+        <div class="korean-text" data-korean="어머니가 음식을 만듭니다" onclick="speakEl(this)">
+            <b>어머니가 음식을 만듭니다 — Мама готовит еду</b>
+            <span class="ar">الأم تعدّ الطعام</span>
+        </div>
+        <div class="korean-text" data-korean="나는 음악을 듣습니다" onclick="speakEl(this)">
+            <b>나는 음악을 듣습니다 — Я слушаю музыку</b>
+            <span class="ar">أنا أستمع إلى الموسيقى</span>
+        </div>
+        <div class="korean-text" data-korean="그녀는 영화를 봅니다" onclick="speakEl(this)">
+            <b>그녀는 영화를 봅니다 — Она смотрит фильм</b>
+            <span class="ar">هي تشاهد الفيلم</span>
+        </div>
+    </div>
+    <div class="bottom-tab" id="bottomTab" onclick="toggleMiniBurger('bottomBurger', 'bottomTab', event)">
+        ВАЖНО <span class="tab-ar">مهم</span>
+    </div>
+
+    <!-- ================= ПРАВЫЙ БУРГЕР (Дательно-местный падеж -에서) — 10 предложений ================= -->
+    <div class="right-burger" id="rightBurger">
+        <h4>Дательно-местный падеж (-에서)
+            <span class="ar">حالة المكان -에서 (في / من)</span>
+        </h4>
+        <p>Основное значение — <b>место совершения действия</b>:
+            <span class="ar">المعنى الأساسي: <b>مكان وقوع الفعل</b>:</span>
+        </p>
+        <div class="korean-text" data-korean="나는 대학교에서 공부합니다" onclick="speakEl(this)">
+            <b>나는 대학교에서 공부합니다 — Я учусь в университете</b>
+            <span class="ar">أنا أدرس في الجامعة</span>
+        </div>
+        <div class="korean-text" data-korean="그는 식당에서 먹습니다" onclick="speakEl(this)">
+            <b>그는 식당에서 먹습니다 — Он ест в ресторане</b>
+            <span class="ar">هو يأكل في المطعم</span>
+        </div>
+        <div class="korean-text" data-korean="우리는 학교에서 만납니다" onclick="speakEl(this)">
+            <b>우리는 학교에서 만납니다 — Мы встречаемся в школе</b>
+            <span class="ar">نحن نلتقي في المدرسة</span>
+        </div>
+        <div class="korean-text" data-korean="친구가 집에서 쉽니다" onclick="speakEl(this)">
+            <b>친구가 집에서 쉽니다 — Друг отдыхает дома</b>
+            <span class="ar">الصديق يستريح في المنزل</span>
+        </div>
+        <div class="korean-text" data-korean="그녀는 카페에서 일합니다" onclick="speakEl(this)">
+            <b>그녀는 카페에서 일합니다 — Она работает в кафе</b>
+            <span class="ar">هي تعمل في المقهى</span>
+        </div>
+
+        <p style="margin-top: 15px;">Также может обозначать <b>исходный пункт перемещения</b>:
+            <span class="ar">قد يدلّ أيضًا على <b>نقطة بداية الانتقال</b>:</span>
+        </p>
+        <div class="korean-text" data-korean="나는 도서관에서 옵니다" onclick="speakEl(this)">
+            <b>나는 도서관에서 옵니다 — Я иду из библиотеки</b>
+            <span class="ar">أنا آتٍ من المكتبة</span>
+        </div>
+        <div class="korean-text" data-korean="그는 서울에서 왔습니다" onclick="speakEl(this)">
+            <b>그는 서울에서 왔습니다 — Он приехал из Сеула</b>
+            <span class="ar">هو جاء من سيول</span>
+        </div>
+        <div class="korean-text" data-korean="나는 대학에서 기숙사에 갑니다" onclick="speakEl(this)">
+            <b>나는 대학에서 기숙사에 갑니다 — Из института я иду в общежитие</b>
+            <span class="ar">أنا أذهب من المعهد إلى السكن الجامعي</span>
+        </div>
+        <div class="korean-text" data-korean="학생들이 교실에서 나옵니다" onclick="speakEl(this)">
+            <b>학생들이 교실에서 나옵니다 — Студенты выходят из класса</b>
+            <span class="ar">الطلاب يخرجون من الفصل</span>
+        </div>
+        <div class="korean-text" data-korean="그녀는 시장에서 옵니다" onclick="speakEl(this)">
+            <b>그녀는 시장에서 옵니다 — Она идёт с рынка</b>
+            <span class="ar">هي آتية من السوق</span>
+        </div>
+    </div>
+    <div class="right-tab" id="rightTab" onclick="toggleMiniBurger('rightBurger', 'rightTab', event)">
+        ВАЖНО<br><span class="tab-ar">مهم</span>
+    </div>
+
+    <!-- ================= КРУГЛЫЕ СТРЕЛКИ НАВИГАЦИИ (СТЕКЛО) ================= -->
+    <!-- <div class="page-arrow prev" id="arrowPrev" onclick="prevTask()" title="Предыдущее задание">←</div>
+    <a href="/index/index_slova_flesh.html"></a>
+    <div class="page-arrow next" id="arrowNext" onclick="nextTask()" title="Следующее задание">→</div> -->
+ <div class="perehod">
+        <a href="/index/index_slova_flesh.html"><img src="/image/vlevo2.svg" alt=""></a>
+        <a href="/index.html"><img src="/image/vpravo2.svg" alt=""></a>
+    </div>
+    <script>
+        /* =========================================================
+           1. Бургер-меню в шапке
+           ========================================================= */
+        const burgerMenu = document.getElementById("burgerMenu");
+        const navBurger = document.getElementById("navBurger");
+
+        burgerMenu.addEventListener("click", function (event) {
+            event.stopPropagation();
+            if (navBurger) navBurger.classList.toggle("active");
+        });
+
+        document.addEventListener("click", function (event) {
+            if (navBurger && !navBurger.contains(event.target) && !burgerMenu.contains(event.target)) {
+                navBurger.classList.remove("active");
+            }
+        });
+
+        /* =========================================================
+           2. Переключение Части 1 / Части 2
+           ========================================================= */
+        function toggleBurger() {
+            const part1 = document.querySelector('.burger-part1');
+            const part2 = document.querySelector('.burger-part2');
+            const arrows = document.querySelectorAll('.page-arrow');
+
+            if (part1.style.display === 'none') {
+                // показываем часть 1
+                part1.style.display = 'block';
+                part2.style.display = 'none';
+                arrows.forEach(el => el.classList.remove('hidden'));
+            } else {
+                // показываем часть 2
+                part1.style.display = 'none';
+                part2.style.display = 'block';
+                arrows.forEach(el => el.classList.add('hidden'));
+            }
+        }
+
+        /* =========================================================
+           3. Аккордеоны
+           ========================================================= */
+        function toggleAccordion(header) {
+            header.parentElement.classList.toggle('active');
+        }
+
+        /* =========================================================
+           4. Карусель и детальный просмотр
+           ========================================================= */
+        const detailData = [
+            {
+                title: "Чередование типа: ㄹ - нуль",
+                titleAr: "نوع التناوب: ㄹ ← صفر (حذف)",
+                content: `
+                    <p>Если к основе на <b>ㄹ</b> добавляется окончание на <b>ㄴ, ㅂ, ㅅ, 오</b> — <b>ㄹ исчезает</b>.</p>
+                    <p class="ar">إذا أُضيفت إلى الجذر المنتهي بـ <b>ㄹ</b> لاحقة تبدأ بـ <b>ㄴ أو ㅂ أو ㅅ أو 오</b> فإنّ <b>ㄹ يُحذف</b>.</p>
+                    <div class="ex-block">알다 (знать) + 는 <span class="ex-arrow">→</span> 알 + 는 <span class="ex-arrow">→</span> <b>아는</b></div>
+                    <div class="ex-block">알다 (знать) + ㅂ니다 <span class="ex-arrow">→</span> 알 + ㅂ니다 <span class="ex-arrow">→</span> <b>압니다</b></div>
+                    <p>В остальных случаях ㄹ остаётся:</p>
+                    <p class="ar">في الحالات الأخرى يبقى ㄹ كما هو:</p>
+                    <div class="ex-block">알다 (знать) + 고 <span class="ex-arrow">→</span> <b>알고</b></div>
+                `
+            },
+            {
+                title: "Чередование типа: ㄷ - ㄹ",
+                titleAr: "نوع التناوب: ㄷ ← ㄹ",
+                content: `
+                    <p>Если после слога, оканчивающегося на <b>ㄷ</b>, следует гласная, то <b>ㄷ</b> меняется на <b>ㄹ</b>.</p>
+                    <p class="ar">إذا جاء بعد المقطع المنتهي بـ <b>ㄷ</b> حرف علة، فإنّ <b>ㄷ</b> يتحوّل إلى <b>ㄹ</b>.</p>
+                    <div class="ex-block">묻다 (спрашивать) + 어 <span class="ex-arrow">→</span> 물 + 어 <span class="ex-arrow">→</span> <b>물어</b></div>
+                    <div class="ex-block">듣다 (слушать) + 어 <span class="ex-arrow">→</span> 들 + 어 <span class="ex-arrow">→</span> <b>들어</b></div>
+                    <p class="error-text">Исключения (не меняются): 받다 (получать), 닫다 (закрывать), 믿다 (верить).</p>
+                    <p class="ar"><b>الاستثناءات (لا تتغيّر):</b> 받다 (يستلم)، 닫다 (يغلق)، 믿다 (يصدّق).</p>
+                `
+            },
+            {
+                title: "Чередование типа: ㄹ - ㄹㄹ",
+                titleAr: "نوع التناوب: ㄹ ← ㄹㄹ",
+                content: `
+                    <p>У корней с конечным <b>ㄹ</b> перед гласными <b>아 и 어</b> чередуется в <b>ㄹㄹ</b>.</p>
+                    <p class="ar">الجذور المنتهية بـ <b>ㄹ</b> تتحوّل أمام حرَفَي العلّة <b>아 و어</b> إلى <b>ㄹㄹ</b>.</p>
+                    <div class="ex-block">모르다 (не знать) + 아 <span class="ex-arrow">→</span> <b>몰라</b></div>
+                    <div class="ex-block">흐르다 (течь) + 어 <span class="ex-arrow">→</span> <b>흘러</b></div>
+                    <p class="error-text">Исключение: 따르다 (следовать) = 따라.</p>
+                    <p class="ar"><b>استثناء:</b> 따르다 (يتبع) = 따라.</p>
+                    <p>Только в 3 словах перед 아 происходит чередование в ㄹㄹ: 이르다 (достигать) = 이르러, 푸르다 (зеленый/синий) = 푸르러, 누르다 (желтый) = 누르러.</p>
+                    <p class="ar">في ثلاثة أفعال فقط يحدث التناوب إلى ㄹㄹ أمام 아: 이르다 (يبلغ) = 이르러، 푸르다 (أخضر/أزرق) = 푸르러، 누르다 (أصفر) = 누르러.</p>
+                `
+            },
+            {
+                title: "Чередование типа: ㅂ - 우 - 워/와",
+                titleAr: "نوع التناوب: ㅂ ← 우 ← 워/와",
+                content: `
+                    <div class="ex-block" style="display: block; text-align: center; padding: 15px;">
+                        корни предикативов оканчивающиеся на <b>ㅂ</b> - перед согласными <b>ㄴ, ㄹ, ㅁ</b> - трансформируются в <b>우</b><br>
+                        <span style="display: inline-block; margin-top: 10px;">눕다 = 누운, 춥다 = 추운, 맵다 - 매운</span>
+                        <span class="ar">جذور الأفعال والصفات المنتهية بـ <b>ㅂ</b> تتحوّل أمام الحروف الساكنة <b>ㄴ وㄹ وㅁ</b> إلى <b>우</b></span>
+                    </div>
+                    <div class="ex-block" style="display: block; text-align: center; padding: 15px;">
+                        корни предикативов оканчивающиеся на <b>ㅂ</b> - перед гласными <b>ㅏ, ㅓ</b> - трансформируются в <b>워</b><br>
+                        <span style="display: inline-block; margin-top: 10px;">눕다 = 누워, 춥다 = 추워, 맵다 = 매워</span>
+                        <span class="ar">جذور الأفعال والصفات المنتهية بـ <b>ㅂ</b> تتحوّل أمام حرَفَي العلّة <b>ㅏ وㅓ</b> إلى <b>워</b></span>
+                    </div>
+                    <div class="ex-block" style="display: block; text-align: center; padding: 15px;">
+                        только два слова трансформируется: <b>из ㅂ в 와: 돕다, 곱다</b><br>
+                        (помогать, красивый)<br>
+                        <span style="display: inline-block; margin-top: 10px;">도와, 고와</span>
+                        <span class="ar">كلمتان فقط تتحوّلان من <b>ㅂ</b> إلى <b>와</b>: 돕다 (يساعد)، 곱다 (جميل)</span>
+                    </div>
+                    <div class="ex-block error-text" style="display: block; text-align: center; padding: 15px;">
+                        <b>исключения:</b> (не изменяются) - 입다 (надевать), 좁다 (узкий), 잡다 (хватать), 뽑다 (выдергивать), 씹다 (жевать), 집다 (брать (пальцами, палочками для еды)), 업다 (носить на спине)<br>
+                        <span style="color: var(--text-color); font-weight: normal; display: inline-block; margin-top: 10px;">입어, 좁아, 잡아, 뽑아, 넓어, 씹어, 집어, 업어</span>
+                        <span class="ar" style="color:#8a8a8a;"><b>الاستثناءات (لا تتغيّر):</b> 입다 (يلبس)، 좁다 (ضيّق)، 잡다 (يمسك)، ر뽑다 (ينزع)، 씹다 (يمضغ)، 집다 (يلتقط)، 업다 (يحمل على الظهر)</span>
+                    </div>
+                `
+            },
+            {
+                title: "Чередование типа: ㅅ - нуль",
+                titleAr: "نوع التناوب: ㅅ ← صفر (حذف)",
+                content: `
+                    <p>Используется у глаголов, основа которых оканчивается на <b>ㅅ</b>, если далее следует гласная — ㅅ выпадает.</p>
+                    <p class="ar">يُستخدم مع الأفعال التي تنتهي جذورها بـ <b>ㅅ</b>، فإذا جاء بعدها حرف علّة فإنّ <b>ㅅ</b> يُحذف.</p>
+                    <div class="ex-block">붓다 (наливать) + 어 <span class="ex-arrow">→</span> 부 + 어 <span class="ex-arrow">→</span> <b>부어</b></div>
+                    <p class="error-text">Исключения (не меняются): 씻다 (мыть), 웃다 (смеяться), 벗다 (снимать одежду).</p>
+                    <p class="ar"><b>الاستثناءات (لا تتغيّر):</b> 씻다 (يغسل)، 웃다 (يضحك)، 벗다 (يخلع الملابس).</p>
+                `
+            },
+            {
+                title: "Чередование типа: ㅡ - нуль",
+                titleAr: "نوع التناوب: ㅡ ← صفر (حذف)",
+                content: `
+                    <p>У корней с конечным <b>ㅡ</b> перед гласными <b>아 и 어</b> выпадает <b>ㅡ</b> во всех корнях (кроме типа ㄹ-ㄹㄹ).</p>
+                    <p class="ar">في الجذور المنتهية بـ <b>ㅡ</b> يُحذف <b>ㅡ</b> أمام حرَفَي العلّة <b>아 و어</b> في جميع الجذور (ما عدا نوع ㄹ-ㄹㄹ).</p>
+                    <div class="ex-block">아프다 (болеть) + 아 <span class="ex-arrow">→</span> <b>아파</b></div>
+                    <div class="ex-block">크다 (большой) + 어 <span class="ex-arrow">→</span> <b>커</b></div>
+                    <div class="ex-block">나쁘다 (плохой) + 어 <span class="ex-arrow">→</span> <b>나빠</b></div>
+                `
+            }
+        ];
+
+        function openDetail(index) {
+            document.getElementById('carouselWrapper').style.display = 'none';
+
+            const detailView = document.getElementById('detailView');
+            detailView.style.display = 'block';
+
+            const data = detailData[index];
+            document.getElementById('detailTitle').innerHTML =
+                data.title + `<span class="ar center" style="font-size:0.9rem;">${data.titleAr}</span>`;
+            document.getElementById('detailContent').innerHTML = data.content;
+
+            detailView.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function closeDetail() {
+            document.getElementById('detailView').style.display = 'none';
+            document.getElementById('carouselWrapper').style.display = 'block';
+        }
+
+        /* =========================================================
+           5. Мини-бургеры
+           ========================================================= */
+        function toggleMiniBurger(burgerId, tabId, event) {
+            if (event) event.stopPropagation();
+
+            const burger = document.getElementById(burgerId);
+            const tab = document.getElementById(tabId);
+            if (!burger || !tab) return;
+
+            const isOpen = burger.classList.toggle('open');
+
+            document.querySelectorAll('.left-burger, .right-burger, .bottom-burger').forEach(b => {
+                if (b.id !== burgerId && b.classList.contains('open')) {
+                    b.classList.remove('open');
+                    const otherTabId = b.id.replace('Burger', 'Tab');
+                    const otherTab = document.getElementById(otherTabId);
+                    if (otherTab) otherTab.classList.remove('hidden-tab');
+                }
+            });
+
+            if (isOpen) {
+                tab.classList.add('hidden-tab');
+            } else {
+                tab.classList.remove('hidden-tab');
+            }
+        }
+
+        function closeAllBurgers() {
+            document.querySelectorAll('.left-burger, .right-burger, .bottom-burger').forEach(burger => {
+                if (burger.classList.contains('open')) {
+                    burger.classList.remove('open');
+                    const tabId = burger.id.replace('Burger', 'Tab');
+                    const tab = document.getElementById(tabId);
+                    if (tab) tab.classList.remove('hidden-tab');
+                }
+            });
+        }
+
+        document.addEventListener('click', function(e) {
+            const isBurger = e.target.closest('.left-burger, .right-burger, .bottom-burger, .left-tab, .right-tab, .bottom-tab');
+            if (!isBurger) {
+                closeAllBurgers();
+            }
+        });
+
+        let touchStartX = 0;
+        let touchStartY = 0;
+
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+            touchStartY = e.changedTouches[0].screenY;
+        }, { passive: true });
+
+        document.addEventListener('touchend', (e) => {
+            const touchEndX = e.changedTouches[0].screenX;
+            const touchEndY = e.changedTouches[0].screenY;
+            const deltaX = touchEndX - touchStartX;
+            const deltaY = touchEndY - touchStartY;
+            const threshold = 40;
+
+            if (deltaX < -threshold) {
+                const leftBurger = document.getElementById('leftBurger');
+                if (leftBurger.classList.contains('open')) toggleMiniBurger('leftBurger', 'leftTab');
+            }
+            if (deltaX > threshold) {
+                const rightBurger = document.getElementById('rightBurger');
+                if (rightBurger.classList.contains('open')) toggleMiniBurger('rightBurger', 'rightTab');
+            }
+            if (deltaY > threshold) {
+                const bottomBurger = document.getElementById('bottomBurger');
+                if (bottomBurger.classList.contains('open')) toggleMiniBurger('bottomBurger', 'bottomTab');
+            }
+        }, { passive: true });
+
+        /* =========================================================
+           6. Озвучка (TTS) — только по кнопке, без авто-озвучки
+           ========================================================= */
+        function speak(text, rate = 0.7) {
+            if (!window.speechSynthesis) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'ko-KR';
+            utterance.rate = rate;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function speakEl(el) {
+            const txt = el.getAttribute('data-korean');
+            if (txt && txt.trim()) speak(txt.trim(), 0.7);
+        }
+
+        function playTask(type) {
+            const task = tasks[currentTaskIndex];
+            if (type === 'formal') speak(task.koFormal, 0.7);
+            else speak(task.koPolite, 0.7);
+        }
+
+        /* =========================================================
+           7. КОРЕЙСКОЕ СПРЯЖЕНИЕ
+           ========================================================= */
+        const JONG_INDEX = {
+            'ㄱ':1,'ㄲ':2,'ㄳ':3,'ㄴ':4,'ㄵ':5,'ㄶ':6,'ㄷ':7,'ㄹ':8,'ㄺ':9,'ㄻ':10,
+            'ㄼ':11,'ㄽ':12,'ㄾ':13,'ㄿ':14,'ㅀ':15,'ㅁ':16,'ㅂ':17,'ㅄ':18,'ㅅ':19,
+            'ㅆ':20,'ㅇ':21,'ㅈ':22,'ㅊ':23,'ㅋ':24,'ㅌ':25,'ㅍ':26,'ㅎ':27
+        };
+
+        const V = { A:0, AE:1, YA:2, YAE:3, EO:4, E:5, YEO:6, YE:7, O:8, WA:9,
+                    WAE:10, OE:11, YO:12, U:13, WEO:14, WE:15, WI:16, YU:17, EU:18, UI:19, I:20 };
+
+        function isHangul(ch) {
+            if (!ch) return false;
+            const c = ch.charCodeAt(0);
+            return c >= 0xAC00 && c <= 0xD7A3;
+        }
+        function hasBatchim(ch) {
+            if (!isHangul(ch)) return false;
+            return (ch.charCodeAt(0) - 0xAC00) % 28 !== 0;
+        }
+        function getJong(ch) { return (ch.charCodeAt(0) - 0xAC00) % 28; }
+        function getVowelIndex(ch) { return Math.floor((ch.charCodeAt(0) - 0xAC00) / 28) % 21; }
+        function getInitialIndex(ch) { return Math.floor((ch.charCodeAt(0) - 0xAC00) / (28 * 21)); }
+        function makeSyllable(initial, vowel, jong) {
+            return String.fromCharCode(0xAC00 + (initial * 21 + vowel) * 28 + jong);
+        }
+        function removeBatchim(ch) {
+            return String.fromCharCode(ch.charCodeAt(0) - getJong(ch));
+        }
+
+        function mergeVowel(vowelIndex, isA) {
+            if (isA) {
+                if (vowelIndex === V.A)  return V.A;
+                if (vowelIndex === V.O)  return V.WA;
+                if (vowelIndex === V.YA) return V.YA;
+                if (vowelIndex === V.YO) return V.YO;
+                if (vowelIndex === V.AE) return V.AE;
+                return null;
+            } else {
+                if (vowelIndex === V.EO)  return V.EO;
+                if (vowelIndex === V.U)   return V.WEO;
+                if (vowelIndex === V.EU)  return V.EO;
+                if (vowelIndex === V.I)   return V.YEO;
+                if (vowelIndex === V.E)   return V.E;
+                if (vowelIndex === V.AE)  return V.AE;
+                if (vowelIndex === V.YEO) return V.YEO;
+                if (vowelIndex === V.YU)  return V.YU;
+                return null;
+            }
+        }
+
+        function conjugatePolite(base, suffix) {
+            if (!base) return null;
+
+            if (suffix === '해요' || suffix === '여요') {
+                if (base.endsWith('하')) return base.slice(0, -1) + '해요';
+                suffix = '어요';
+            }
+            if (suffix !== '아요' && suffix !== '어요') return null;
+
+            const last = base[base.length - 1];
+            if (!isHangul(last)) return base + suffix;
+
+            const v = getVowelIndex(last);
+
+            if (hasBatchim(last)) {
+                const useA = (v === V.A || v === V.O);
+                return base + (useA ? '아요' : '어요');
+            }
+
+            const useA = (v === V.A || v === V.O);
+            const newVowel = mergeVowel(v, useA);
+
+            if (newVowel === null) return base + (useA ? '아요' : '어요');
+
+            const mergedLast = makeSyllable(getInitialIndex(last), newVowel, 0);
+            return base.slice(0, -1) + mergedLast + '요';
+        }
+
+        function conjugateFormal(base, suffix) {
+            const isNida   = (suffix === 'ㅂ니다' || suffix === '습니다');
+            const isNikka  = (suffix === 'ㅂ니까' || suffix === '습니까');
+            const isSida   = (suffix === 'ㅂ시다' || suffix === '읍시다');
+            const isSipsio = (suffix === '십시오' || suffix === '으십시오');
+
+            if (!isNida && !isNikka && !isSida && !isSipsio) return null;
+            if (!base) return null;
+
+            let b = base;
+
+            if (b.endsWith('하')) {
+                if (isSipsio) return b + '십시오';
+                const tail = isNida ? '니다' : isNikka ? '니까' : '시다';
+                return b.slice(0, -1) + '합' + tail;
+            }
+
+            const last = b[b.length - 1];
+            if (isHangul(last) && getJong(last) === JONG_INDEX['ㄹ']) {
+                b = b.slice(0, -1) + removeBatchim(last);
+            }
+
+            if (isSipsio) {
+                const l = b[b.length - 1];
+                return b + (hasBatchim(l) ? '으십시오' : '십시오');
+            }
+
+            const tail = isNida ? '니다' : isNikka ? '니까' : '시다';
+            const midSyllable = isSida ? '읍' : '습';
+            const l = b[b.length - 1];
+
+            if (hasBatchim(l)) {
+                return b + midSyllable + tail;
+            }
+
+            const mergedLast = makeSyllable(getInitialIndex(l), getVowelIndex(l), JONG_INDEX['ㅂ']);
+            return b.slice(0, -1) + mergedLast + tail;
+        }
+
+        function tryMerge(word, suffix, targetStr) {
+            if (!word || !suffix) return null;
+            let mergedText = null;
+
+            if (!word.endsWith('다')) {
+                mergedText = word + suffix;
+            } else {
+                const base = word.slice(0, -1);
+                mergedText = conjugateFormal(base, suffix);
+                if (mergedText === null) mergedText = conjugatePolite(base, suffix);
+            }
+
+            if (mergedText && targetStr && targetStr.includes(mergedText)) {
+                return mergedText;
+            }
+            return null;
+        }
+
+        /* =========================================================
+           8. Данные тренажёра (10 заданий)
+           ========================================================= */
+        const tasks = [
+            {
+                ru: "Я иду домой.",
+                ar: "أنا أذهب إلى المنزل.",
+                koFormal: "저는 집에 갑니다",
+                koPolite: "저는 집에 가요",
+                formalParts: [
+                    { id: "1", text: "저", type: "word" }, { id: "2", text: "는", type: "suffix" },
+                    { id: "3", text: "집", type: "word" }, { id: "4", text: "에", type: "suffix" },
+                    { id: "5", text: "가다", type: "word" }, { id: "6", text: "ㅂ니다", type: "suffix" },
+                    { id: "d1", text: "에서", type: "distractor" }, { id: "d2", text: "ㅂ니까", type: "distractor" },
+                    { id: "d3", text: "습니다", type: "distractor" }, { id: "d4", text: "아요", type: "distractor" }
+                ],
+                politeParts: [
+                    { id: "p1", text: "저", type: "word" }, { id: "p2", text: "는", type: "suffix" },
+                    { id: "p3", text: "집", type: "word" }, { id: "p4", text: "에", type: "suffix" },
+                    { id: "p5", text: "가다", type: "word" }, { id: "p6", text: "아요", type: "suffix" },
+                    { id: "pd1", text: "에서", type: "distractor" }, { id: "pd2", text: "어요", type: "distractor" },
+                    { id: "pd3", text: "해요", type: "distractor" }, { id: "pd4", text: "ㅂ니다", type: "distractor" }
+                ]
+            },
+            {
+                ru: "Он читает газету.",
+                ar: "هو يقرأ الصحيفة.",
+                koFormal: "그는 신문을 읽습니다",
+                koPolite: "그는 신문을 읽어요",
+                formalParts: [
+                    { id: "1", text: "그", type: "word" }, { id: "2", text: "는", type: "suffix" },
+                    { id: "3", text: "신문", type: "word" }, { id: "4", text: "을", type: "suffix" },
+                    { id: "5", text: "읽다", type: "word" }, { id: "6", text: "습니다", type: "suffix" },
+                    { id: "d1", text: "를", type: "distractor" }, { id: "d2", text: "에", type: "distractor" },
+                    { id: "d3", text: "ㅂ니다", type: "distractor" }, { id: "d4", text: "어요", type: "distractor" }
+                ],
+                politeParts: [
+                    { id: "p1", text: "그", type: "word" }, { id: "p2", text: "는", type: "suffix" },
+                    { id: "p3", text: "신문", type: "word" }, { id: "p4", text: "을", type: "suffix" },
+                    { id: "p5", text: "읽다", type: "word" }, { id: "p6", text: "어요", type: "suffix" },
+                    { id: "pd1", text: "를", type: "distractor" }, { id: "pd2", text: "아요", type: "distractor" },
+                    { id: "pd3", text: "해요", type: "distractor" }, { id: "pd4", text: "습니다", type: "distractor" }
+                ]
+            },
+            {
+                ru: "Я учусь в школе.",
+                ar: "أنا أدرس في المدرسة.",
+                koFormal: "저는 학교에서 공부합니다",
+                koPolite: "저는 학교에서 공부해요",
+                formalParts: [
+                    { id: "1", text: "저", type: "word" }, { id: "2", text: "는", type: "suffix" },
+                    { id: "3", text: "학교", type: "word" }, { id: "4", text: "에서", type: "suffix" },
+                    { id: "5", text: "공부하다", type: "word" }, { id: "6", text: "ㅂ니다", type: "suffix" },
+                    { id: "d1", text: "에", type: "distractor" }, { id: "d2", text: "습니다", type: "distractor" },
+                    { id: "d3", text: "해요", type: "distractor" }, { id: "d4", text: "어요", type: "distractor" }
+                ],
+                politeParts: [
+                    { id: "p1", text: "저", type: "word" }, { id: "p2", text: "는", type: "suffix" },
+                    { id: "p3", text: "학교", type: "word" }, { id: "p4", text: "에서", type: "suffix" },
+                    { id: "p5", text: "공부하다", type: "word" }, { id: "p6", text: "해요", type: "suffix" },
+                    { id: "pd1", text: "에", type: "distractor" }, { id: "pd2", text: "어요", type: "distractor" },
+                    { id: "pd3", text: "ㅂ니다", type: "distractor" }, { id: "pd4", text: "아요", type: "distractor" }
+                ]
+            },
+            {
+                ru: "Я сплю ночью.",
+                ar: "أنا أنام في الليل.",
+                koFormal: "저는 밤에 잡니다",
+                koPolite: "저는 밤에 자요",
+                formalParts: [
+                    { id: "1", text: "저", type: "word" }, { id: "2", text: "는", type: "suffix" },
+                    { id: "3", text: "밤", type: "word" }, { id: "4", text: "에", type: "suffix" },
+                    { id: "5", text: "자다", type: "word" }, { id: "6", text: "ㅂ니다", type: "suffix" },
+                    { id: "d1", text: "에서", type: "distractor" }, { id: "d2", text: "습니다", type: "distractor" },
+                    { id: "d3", text: "아요", type: "distractor" }, { id: "d4", text: "해요", type: "distractor" }
+                ],
+                politeParts: [
+                    { id: "p1", text: "저", type: "word" }, { id: "p2", text: "는", type: "suffix" },
+                    { id: "p3", text: "밤", type: "word" }, { id: "p4", text: "에", type: "suffix" },
+                    { id: "p5", text: "자다", type: "word" }, { id: "p6", text: "아요", type: "suffix" },
+                    { id: "pd1", text: "에서", type: "distractor" }, { id: "pd2", text: "어요", type: "distractor" },
+                    { id: "pd3", text: "ㅂ니다", type: "distractor" }, { id: "pd4", text: "습니다", type: "distractor" }
+                ]
+            },
+            {
+                ru: "Я иду из библиотеки.",
+                ar: "أنا آتٍ من المكتبة.",
+                koFormal: "저는 도서관에서 옵니다",
+                koPolite: "저는 도서관에서 와요",
+                formalParts: [
+                    { id: "1", text: "저", type: "word" }, { id: "2", text: "는", type: "suffix" },
+                    { id: "3", text: "도서관", type: "word" }, { id: "4", text: "에서", type: "suffix" },
+                    { id: "5", text: "오다", type: "word" }, { id: "6", text: "ㅂ니다", type: "suffix" },
+                    { id: "d1", text: "에", type: "distractor" }, { id: "d2", text: "습니다", type: "distractor" },
+                    { id: "d3", text: "아요", type: "distractor" }, { id: "d4", text: "해요", type: "distractor" }
+                ],
+                politeParts: [
+                    { id: "p1", text: "저", type: "word" }, { id: "p2", text: "는", type: "suffix" },
+                    { id: "p3", text: "도서관", type: "word" }, { id: "p4", text: "에서", type: "suffix" },
+                    { id: "p5", text: "오다", type: "word" }, { id: "p6", text: "아요", type: "suffix" },
+                    { id: "pd1", text: "에", type: "distractor" }, { id: "pd2", text: "어요", type: "distractor" },
+                    { id: "pd3", text: "ㅂ니다", type: "distractor" }, { id: "pd4", text: "습니다", type: "distractor" }
+                ]
+            },
+            {
+                ru: "Я ем яблоко.",
+                ar: "أنا آكل تفاحة.",
+                koFormal: "저는 사과를 먹습니다",
+                koPolite: "저는 사과를 먹어요",
+                formalParts: [
+                    { id: "1", text: "저", type: "word" }, { id: "2", text: "는", type: "suffix" },
+                    { id: "3", text: "사과", type: "word" }, { id: "4", text: "를", type: "suffix" },
+                    { id: "5", text: "먹다", type: "word" }, { id: "6", text: "습니다", type: "suffix" },
+                    { id: "d1", text: "을", type: "distractor" }, { id: "d2", text: "에", type: "distractor" },
+                    { id: "d3", text: "ㅂ니다", type: "distractor" }, { id: "d4", text: "어요", type: "distractor" }
+                ],
+                politeParts: [
+                    { id: "p1", text: "저", type: "word" }, { id: "p2", text: "는", type: "suffix" },
+                    { id: "p3", text: "사과", type: "word" }, { id: "p4", text: "를", type: "suffix" },
+                    { id: "p5", text: "먹다", type: "word" }, { id: "p6", text: "어요", type: "suffix" },
+                    { id: "pd1", text: "을", type: "distractor" }, { id: "pd2", text: "에", type: "distractor" },
+                    { id: "pd3", text: "아요", type: "distractor" }, { id: "pd4", text: "습니다", type: "distractor" }
+                ]
+            },
+            {
+                ru: "Он смотрит телевизор.",
+                ar: "هو يشاهد التلفاز.",
+                koFormal: "그는 텔레비전을 봅니다",
+                koPolite: "그는 텔레비전을 봐요",
+                formalParts: [
+                    { id: "1", text: "그", type: "word" }, { id: "2", text: "는", type: "suffix" },
+                    { id: "3", text: "텔레비전", type: "word" }, { id: "4", text: "을", type: "suffix" },
+                    { id: "5", text: "보다", type: "word" }, { id: "6", text: "ㅂ니다", type: "suffix" },
+                    { id: "d1", text: "를", type: "distractor" }, { id: "d2", text: "에", type: "distractor" },
+                    { id: "d3", text: "습니다", type: "distractor" }, { id: "d4", text: "아요", type: "distractor" }
+                ],
+                politeParts: [
+                    { id: "p1", text: "그", type: "word" }, { id: "p2", text: "는", type: "suffix" },
+                    { id: "p3", text: "텔레비전", type: "word" }, { id: "p4", text: "을", type: "suffix" },
+                    { id: "p5", text: "보다", type: "word" }, { id: "p6", text: "아요", type: "suffix" },
+                    { id: "pd1", text: "를", type: "distractor" }, { id: "pd2", text: "에", type: "distractor" },
+                    { id: "pd3", text: "어요", type: "distractor" }, { id: "pd4", text: "ㅂ니다", type: "distractor" }
+                ]
+            },
+            {
+                ru: "Мы изучаем корейский язык.",
+                ar: "نحن ندرس اللغة الكورية.",
+                koFormal: "우리는 한국어를 공부합니다",
+                koPolite: "우리는 한국어를 공부해요",
+                formalParts: [
+                    { id: "1", text: "우리", type: "word" }, { id: "2", text: "는", type: "suffix" },
+                    { id: "3", text: "한국어", type: "word" }, { id: "4", text: "를", type: "suffix" },
+                    { id: "5", text: "공부하다", type: "word" }, { id: "6", text: "ㅂ니다", type: "suffix" },
+                    { id: "d1", text: "을", type: "distractor" }, { id: "d2", text: "에", type: "distractor" },
+                    { id: "d3", text: "습니다", type: "distractor" }, { id: "d4", text: "어요", type: "distractor" }
+                ],
+                politeParts: [
+                    { id: "p1", text: "우리", type: "word" }, { id: "p2", text: "는", type: "suffix" },
+                    { id: "p3", text: "한국어", type: "word" }, { id: "p4", text: "를", type: "suffix" },
+                    { id: "p5", text: "공부하다", type: "word" }, { id: "p6", text: "해요", type: "suffix" },
+                    { id: "pd1", text: "을", type: "distractor" }, { id: "pd2", text: "에", type: "distractor" },
+                    { id: "pd3", text: "아요", type: "distractor" }, { id: "pd4", text: "습니다", type: "distractor" }
+                ]
+            },
+            {
+                ru: "Она пьёт воду.",
+                ar: "هي تشرب الماء.",
+                koFormal: "그녀는 물을 마십니다",
+                koPolite: "그녀는 물을 마셔요",
+                formalParts: [
+                    { id: "1", text: "그녀", type: "word" }, { id: "2", text: "는", type: "suffix" },
+                    { id: "3", text: "물", type: "word" }, { id: "4", text: "을", type: "suffix" },
+                    { id: "5", text: "마시다", type: "word" }, { id: "6", text: "ㅂ니다", type: "suffix" },
+                    { id: "d1", text: "를", type: "distractor" }, { id: "d2", text: "에", type: "distractor" },
+                    { id: "d3", text: "습니다", type: "distractor" }, { id: "d4", text: "아요", type: "distractor" }
+                ],
+                politeParts: [
+                    { id: "p1", text: "그녀", type: "word" }, { id: "p2", text: "는", type: "suffix" },
+                    { id: "p3", text: "물", type: "word" }, { id: "p4", text: "을", type: "suffix" },
+                    { id: "p5", text: "마시다", type: "word" }, { id: "p6", text: "어요", type: "suffix" },
+                    { id: "pd1", text: "를", type: "distractor" }, { id: "pd2", text: "에", type: "distractor" },
+                    { id: "pd3", text: "아요", type: "distractor" }, { id: "pd4", text: "ㅂ니다", type: "distractor" }
+                ]
+            },
+            {
+                ru: "Я встречаю друга.",
+                ar: "أنا أقابل صديقًا.",
+                koFormal: "저는 친구를 만납니다",
+                koPolite: "저는 친구를 만나요",
+                formalParts: [
+                    { id: "1", text: "저", type: "word" }, { id: "2", text: "는", type: "suffix" },
+                    { id: "3", text: "친구", type: "word" }, { id: "4", text: "를", type: "suffix" },
+                    { id: "5", text: "만나다", type: "word" }, { id: "6", text: "ㅂ니다", type: "suffix" },
+                    { id: "d1", text: "을", type: "distractor" }, { id: "d2", text: "에", type: "distractor" },
+                    { id: "d3", text: "습니다", type: "distractor" }, { id: "d4", text: "어요", type: "distractor" }
+                ],
+                politeParts: [
+                    { id: "p1", text: "저", type: "word" }, { id: "p2", text: "는", type: "suffix" },
+                    { id: "p3", text: "친구", type: "word" }, { id: "p4", text: "를", type: "suffix" },
+                    { id: "p5", text: "만나다", type: "word" }, { id: "p6", text: "아요", type: "suffix" },
+                    { id: "pd1", text: "을", type: "distractor" }, { id: "pd2", text: "에", type: "distractor" },
+                    { id: "pd3", text: "어요", type: "distractor" }, { id: "pd4", text: "습니다", type: "distractor" }
+                ]
+            }
+        ];
+
+        let currentTaskIndex = 0;
+        let formalZone = [], politeZone = [];
+        let formalPool = [], politePool = [];
+
+        /* =========================================================
+           9. Рендер тренажёра
+           ========================================================= */
+        function renderTrainer() {
+            const task = tasks[currentTaskIndex];
+            document.getElementById('taskRu').textContent = task.ru;
+            document.getElementById('taskAr').textContent = task.ar;
+
+            const renderSide = (poolId, zoneId, poolArr, zoneArr, targetStr) => {
+                const poolEl = document.getElementById(poolId);
+                const zoneEl = document.getElementById(zoneId);
+                poolEl.innerHTML = '';
+                zoneEl.innerHTML = '';
+
+                poolArr.forEach((item, index) => {
+                    const div = document.createElement('div');
+                    div.className = `puzzle ${item.type}`;
+                    div.textContent = item.text;
+                    div.onclick = () => {
+                        if (zoneArr.length > 0) {
+                            const lastItem = zoneArr[zoneArr.length - 1];
+
+                            if (item.type === 'suffix' && lastItem.type !== 'suffix') {
+                                const mergedText = tryMerge(lastItem.text, item.text, targetStr);
+                                if (mergedText) {
+                                    zoneArr[zoneArr.length - 1] = { id: 'm' + Date.now(), text: mergedText, type: 'merged' };
+                                    poolArr.splice(index, 1);
+                                    renderTrainer();
+                                    return;
+                                }
+                            }
+
+                            if (item.type === 'word' && lastItem.type === 'suffix') {
+                                const mergedText = tryMerge(item.text, lastItem.text, targetStr);
+                                if (mergedText) {
+                                    zoneArr[zoneArr.length - 1] = { id: 'm' + Date.now(), text: mergedText, type: 'merged' };
+                                    poolArr.splice(index, 1);
+                                    renderTrainer();
+                                    return;
+                                }
+                            }
+                        }
+
+                        zoneArr.push(poolArr.splice(index, 1)[0]);
+                        renderTrainer();
+                    };
+                    poolEl.appendChild(div);
+                });
+
+                zoneArr.forEach((item, index) => {
+                    const div = document.createElement('div');
+                    div.className = `puzzle in-zone ${item.type === 'merged' ? 'merged' : ''}`;
+                    div.textContent = item.text;
+                    div.onclick = () => {
+                        poolArr.push(zoneArr.splice(index, 1)[0]);
+                        renderTrainer();
+                    };
+                    zoneEl.appendChild(div);
+                });
+            };
+
+            renderSide('poolFormal', 'zoneFormal', formalPool, formalZone, task.koFormal);
+            renderSide('poolPolite', 'zonePolite', politePool, politeZone, task.koPolite);
+        }
+
+        function initTask(index) {
+            const task = tasks[index];
+            formalPool = [...task.formalParts].sort(() => Math.random() - 0.5);
+            politePool = [...task.politeParts].sort(() => Math.random() - 0.5);
+            formalZone = [];
+            politeZone = [];
+            document.getElementById('feedback').innerHTML = '';
+            renderTrainer();
+        }
+
+        function checkTrainer() {
+            const task = tasks[currentTaskIndex];
+            const userFormal = formalZone.map(i => i.text).join(' ').replace(/\s+/g, ' ').trim();
+            const userPolite = politeZone.map(i => i.text).join(' ').replace(/\s+/g, ' ').trim();
+            const fb = document.getElementById('feedback');
+
+            if (userFormal === task.koFormal && userPolite === task.koPolite) {
+                fb.innerHTML = `<span style="color: green;">✅ Идеально! Всё верно!</span>
+                                <span class="ar center" style="color:#27ae60;">ممتاز! كل شيء صحيح!</span>`;
+                // Автоозвучка удалена — игрок сам включает звук кнопкой 🔊
+            } else {
+                fb.innerHTML = `<span style="color: red;">❌ Есть ошибки.</span>
+                                <span class="ar center" style="color:#c0392b;">توجد أخطاء.</span>
+                                <b>Правильно (формально):</b> ${task.koFormal}<br>
+                                <b>Правильно (разговорно):</b> ${task.koPolite}
+                                <span class="ar center">الصحيح (رسمي): ${task.koFormal}<br>الصحيح (عامّي): ${task.koPolite}</span>`;
+            }
+        }
+
+        function resetTrainer() { initTask(currentTaskIndex); }
+        function nextTask() { currentTaskIndex = (currentTaskIndex + 1) % tasks.length; initTask(currentTaskIndex); }
+        function prevTask() { currentTaskIndex = (currentTaskIndex - 1 + tasks.length) % tasks.length; initTask(currentTaskIndex); }
+
+        window.onload = () => { initTask(0); };
+    </script>
+</body>
+
+</html>
