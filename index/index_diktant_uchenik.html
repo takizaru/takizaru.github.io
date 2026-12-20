@@ -1,0 +1,3396 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <link rel="stylesheet" href="/styles/style_osnova.css">
+    <link rel="stylesheet" href="/styles/style_game_1.css">
+<title>Тренажёр слов — Ученик</title>
+<style>
+:root{
+  --bg:#f7f8fa; --card:#fff; --border:#e1e4e8; --text:#24292f; --muted:#6a737d;
+  --primary:#2563eb; --primary-hover:#1d4ed8; --correct:#16a34a; --incorrect:#dc2626;
+  --radius:10px;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  background:var(--bg); color:var(--text); line-height:1.5; font-size:15px;
+}
+header{
+  background:var(--card); border-bottom:1px solid var(--border);
+  padding:8px 20px; display:flex; justify-content:flex-end; align-items:center;
+  position:sticky; top:0; z-index:10;
+}
+.btn-reset{background:none; border:none; font-size:18px; cursor:pointer; opacity:.6}
+.btn-reset:hover{opacity:1}
+
+main{max-width:900px; margin:0 auto; padding:20px}
+.card{
+  background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+  padding:20px; margin-bottom:20px;
+}
+.card h2{margin:0 0 14px; font-size:17px}
+
+.tabs{display:flex; gap:6px; margin-bottom:16px; flex-wrap:wrap}
+.tabs button{
+  padding:7px 14px; border:1px solid var(--border); background:#f3f4f6;
+  border-radius:8px; cursor:pointer; font-size:14px; color:var(--text); font-family:inherit;
+}
+.tabs button.active{background:var(--primary); color:#fff; border-color:var(--primary)}
+
+.form-row{margin-bottom:12px}
+.form-row > label{display:block; font-size:13px; color:var(--muted); margin-bottom:4px}
+input[type=text],input[type=number]{
+  width:100%; max-width:320px; padding:8px 12px; border:1px solid var(--border);
+  border-radius:8px; font-size:14px; font-family:inherit;
+}
+input[type=text]:focus,input[type=number]:focus{outline:2px solid var(--primary); border-color:transparent}
+.radio-group{display:flex; gap:16px; flex-wrap:wrap}
+.radio-group label{display:flex; align-items:center; gap:5px; font-size:14px; cursor:pointer}
+
+.form-actions{margin-top:16px}
+.btn-primary,.btn-secondary,.btn-danger{
+  padding:8px 16px; border-radius:8px; font-size:14px; cursor:pointer; font-family:inherit;
+  border:1px solid transparent; transition:background .15s;
+}
+.btn-primary{background:var(--primary); color:#fff}
+.btn-primary:hover{background:var(--primary-hover)}
+.btn-secondary{background:#fff; color:var(--text); border-color:var(--border)}
+.btn-secondary:hover{background:#f3f4f6}
+.btn-danger{background:#fff; color:var(--incorrect); border-color:var(--border)}
+.btn-danger:hover{background:#fef2f2}
+.btn-icon{background:none; border:none; cursor:pointer; font-size:16px; padding:2px 6px; color:var(--muted); border-radius:6px}
+.btn-icon:hover{background:#f3f4f6; color:var(--text)}
+
+.assignment{
+  display:flex; align-items:center; gap:12px; padding:12px 0;
+  border-bottom:1px solid var(--border); flex-wrap:wrap;
+}
+.assignment:last-child{border-bottom:none}
+.assignment-info{flex:1; min-width:200px}
+.assignment-name{font-weight:600; margin-bottom:4px}
+.assignment-meta{display:flex; gap:6px; flex-wrap:wrap}
+.badge{
+  font-size:11.5px; padding:2px 8px; border-radius:20px; background:#f3f4f6;
+  color:var(--muted); white-space:nowrap;
+}
+.badge-result{background:#dcfce7; color:#166534}
+.assignment-actions{display:flex; gap:6px; flex-wrap:wrap}
+.empty{color:var(--muted); font-style:italic; padding:10px 0}
+
+/* ========== ТЕСТ ========== */
+.test-header{
+  display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;
+  flex-wrap:wrap; gap:8px;
+}
+.test-progress{font-size:14px; color:var(--muted); font-weight:600}
+.btn-exit{background:none; border:none; cursor:pointer; font-size:14px; color:var(--muted); font-family:inherit}
+.btn-exit:hover{color:var(--text)}
+
+.test-prompt{
+  background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+  padding:28px 20px; text-align:center; margin-bottom:16px;
+}
+.prompt-label{font-size:13px; color:var(--muted); margin-bottom:10px}
+.prompt-word{font-size:30px; font-weight:700; word-break:break-word}
+.btn-speak{
+  margin-top:12px; background:none; border:1px solid var(--border); border-radius:20px;
+  padding:4px 14px; cursor:pointer; font-size:14px; color:var(--text);
+}
+.btn-speak:hover{background:#f3f4f6}
+
+.test-input-row{display:flex; gap:10px; margin-bottom:14px}
+.test-input-row input{flex:1; max-width:none; padding:12px 14px; font-size:16px}
+.btn-check{padding:12px 22px; white-space:nowrap}
+
+.test-feedback{
+  padding:14px 18px; border-radius:var(--radius); display:flex; gap:12px; align-items:flex-start;
+  margin-bottom:14px; font-size:15px;
+}
+.test-feedback.correct{background:#f0fdf4; border:1px solid #bbf7d0}
+.test-feedback.incorrect{background:#fef2f2; border:1px solid #fecaca}
+.fb-icon{font-size:20px; line-height:1.3}
+.fb-text b{font-weight:700}
+.fb-text small{color:var(--muted); font-size:13px}
+
+.btn-next{
+  padding:10px 24px; background:var(--primary); color:#fff; border:none; border-radius:8px;
+  cursor:pointer; font-size:15px; font-family:inherit;
+}
+.btn-next:hover{background:var(--primary-hover)}
+
+.test-summary{text-align:center}
+.test-summary h2{margin:0 0 8px; font-size:22px}
+.score{font-size:48px; font-weight:700; color:var(--primary); line-height:1.2}
+.score-label{font-size:16px; color:var(--muted); margin-bottom:24px}
+.summary-list{
+  text-align:left; max-height:340px; overflow-y:auto; border:1px solid var(--border);
+  border-radius:var(--radius); margin-bottom:20px;
+}
+.summary-item{
+  display:grid; grid-template-columns:26px 1fr 1fr; gap:10px; padding:9px 14px;
+  font-size:14px; border-bottom:1px solid var(--border); align-items:center;
+}
+.summary-item:last-child{border-bottom:none}
+.summary-item.correct{background:#f0fdf4}
+.summary-item.incorrect{background:#fef2f2}
+.si-num{color:var(--muted); font-size:12px}
+.si-q{font-weight:600}
+.si-a{color:var(--muted); text-align:right}
+.summary-item.incorrect .si-a{color:var(--incorrect)}
+
+/* ========== МОДАЛКА ========== */
+.modal{
+  position:fixed; inset:0; display:flex; align-items:center; justify-content:center;
+  z-index:100; padding:20px;
+}
+.modal-backdrop{position:absolute; inset:0; background:rgba(0,0,0,.4)}
+.modal-content{
+  position:relative; background:var(--card); border-radius:14px; width:100%; max-width:640px;
+  max-height:85vh; display:flex; flex-direction:column; box-shadow:0 20px 60px rgba(0,0,0,.25);
+}
+.modal-header{
+  display:flex; justify-content:space-between; align-items:center; padding:16px 20px;
+  border-bottom:1px solid var(--border);
+}
+.modal-header h2{margin:0; font-size:17px}
+.modal-body{padding:16px 20px; overflow-y:auto; flex:1}
+.modal-footer{
+  padding:12px 20px; border-top:1px solid var(--border); display:flex; gap:10px; justify-content:flex-end;
+}
+
+.picker-search input{max-width:none; width:100%; margin-bottom:8px}
+.picker-stats{font-size:12.5px; color:var(--muted); margin-bottom:8px}
+.picker-list{display:flex; flex-direction:column; gap:2px}
+.picker-item{
+  display:flex; align-items:center; gap:10px; padding:7px 10px; border-radius:8px;
+  cursor:pointer; font-size:14px;
+}
+.picker-item:hover{background:#f3f4f6}
+.picker-item.selected{background:#eff6ff}
+.picker-item input{flex-shrink:0; width:16px; height:16px; cursor:pointer}
+.picker-ko{font-weight:600; min-width:120px}
+.picker-ru{color:var(--muted); flex:1; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+
+.edit-words{
+  max-height:240px; overflow-y:auto; border:1px solid var(--border); border-radius:8px;
+  margin-bottom:8px;
+}
+.edit-word{
+  display:flex; align-items:center; gap:8px; padding:6px 10px; border-bottom:1px solid var(--border);
+  font-size:14px;
+}
+.edit-word:last-child{border-bottom:none}
+.ew-ko{font-weight:600; min-width:100px}
+.ew-ru{color:var(--muted); flex:1; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+
+.edit-actions{display:flex; gap:6px; flex-wrap:wrap; margin-top:8px}
+
+/* ========== ЛИСТ ПОДГОТОВКИ ========== */
+.sheet-view{background:#fff; border-radius:var(--radius); padding:24px; border:1px solid var(--border)}
+.sheet-header{margin-bottom:18px}
+.sheet-header h2{margin:0 0 6px; font-size:20px}
+.sheet-header p{margin:0; font-size:13px; color:var(--muted)}
+
+.sheet-controls{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; align-items:center}
+.direction-toggle{display:inline-flex; gap:4px; flex-wrap:wrap}
+.direction-toggle button{
+  padding:6px 12px; border:1px solid var(--border); background:#f3f4f6;
+  border-radius:8px; cursor:pointer; font-size:13px; color:var(--text); font-family:inherit;
+}
+.direction-toggle button.active{background:var(--primary); color:#fff; border-color:var(--primary)}
+
+.wordlist{margin:0; padding:0; list-style:none; counter-reset:wl}
+.wordlist li{
+  counter-increment:wl; display:flex; gap:12px; align-items:baseline;
+  padding:8px 4px; border-bottom:1px dashed var(--border);
+}
+.wordlist li::before{
+  content:counter(wl) "."; min-width:28px; color:var(--muted); font-size:13px; text-align:right;
+}
+.wordlist .prompt{font-weight:600; font-size:17px; min-width:150px}
+.wordlist .answer{color:var(--muted); font-size:15px}
+.wordlist:not(.show) .answer{visibility:hidden}
+.wordlist.show .answer{visibility:visible}
+
+.dictation{margin:0; padding:0; list-style:none; counter-reset:dc}
+.dictation li{
+  counter-increment:dc; display:flex; gap:12px; align-items:center;
+  padding:8px 4px; border-bottom:1px dashed var(--border);
+}
+.dictation li::before{
+  content:counter(dc) "."; min-width:28px; color:var(--muted); font-size:13px; text-align:right; flex:none;
+}
+.dictation .prompt{font-weight:600; font-size:17px; min-width:150px; max-width:42%}
+.dictation .answer{color:var(--muted); font-size:14px; min-width:170px}
+.dictation:not(.show) .answer{visibility:hidden}
+.dictation.show .answer{visibility:visible}
+.dictation li.checked .answer{visibility:visible}
+
+.answer-input{
+  flex:1; min-width:120px; border:none; border-bottom:2px dashed #c9d0e0;
+  background:transparent; padding:4px 6px; outline:none; font-size:15px; color:var(--text);
+}
+.answer-input::placeholder{color:#b9c0d0}
+.answer-input:focus{border-bottom-color:var(--primary)}
+.answer-input.correct{border-bottom-color:var(--correct); color:var(--correct); background:rgba(22,163,74,.06)}
+.answer-input.incorrect{border-bottom-color:var(--incorrect); color:var(--incorrect); background:rgba(220,38,38,.06)}
+
+.score-banner{
+  background:#eef7f1; color:#0b6b4a; border:1px solid #b7e3cb; border-radius:10px;
+  padding:10px 14px; margin-bottom:12px; font-weight:600;
+}
+.score-banner.bad{background:#fdeeee; color:#a12a2e; border-color:#f3c0c1}
+
+/* ========== АДАПТИВ 1440 → 220 ========== */
+@media (max-width: 1024px){ main { padding: 16px; } }
+
+@media (max-width: 768px){
+  .assignment { flex-direction: column; align-items: flex-start; }
+  .assignment-actions { width: 100%; }
+  .assignment-actions button { flex: 1 1 auto; }
+  .test-input-row { flex-wrap: wrap; }
+  .test-prompt { padding: 20px 14px; }
+  .prompt-word { font-size: 24px; }
+  .summary-item { grid-template-columns: 22px 1fr; }
+  .si-a { grid-column: 2; text-align: left; }
+  .modal { padding: 10px; }
+  .modal-footer { flex-wrap: wrap; }
+  .modal-footer button { flex: 1 1 auto; }
+}
+
+@media (max-width: 560px){
+  main { padding: 10px; }
+  .card { padding: 14px; margin-bottom: 14px; }
+  .card h2 { font-size: 15px; }
+  .btn-primary, .btn-secondary, .btn-danger { padding: 7px 12px; font-size: 13px; }
+  .test-input-row { flex-direction: column; }
+  .btn-check { width: 100%; }
+  .test-input-row input { width: 100%; padding: 10px 12px; font-size: 15px; }
+  .sheet-controls { gap: 6px; }
+  .sheet-controls > button { padding: 6px 10px; font-size: 12px; }
+  .direction-toggle button { padding: 5px 9px; font-size: 12px; }
+  .wordlist .prompt, .dictation .prompt { min-width: 100px; font-size: 15px; }
+  .wordlist li, .dictation li { gap: 8px; padding: 6px 2px; }
+  .wordlist li::before, .dictation li::before { min-width: 20px; font-size: 11px; }
+  .dictation .answer { min-width: 0; font-size: 13px; }
+  .sheet-view { padding: 14px; }
+  .sheet-header h2 { font-size: 16px; }
+  .modal-header { padding: 12px 14px; }
+  .modal-body { padding: 12px 14px; }
+  .modal-footer { padding: 10px 14px; }
+}
+
+@media (max-width: 400px){
+  main { padding: 8px; }
+  .card { padding: 10px; margin-bottom: 12px; }
+  .card h2 { font-size: 14px; }
+  .badge { font-size: 10.5px; padding: 1px 6px; }
+  .prompt-word { font-size: 20px; }
+  .radio-group { gap: 8px; }
+  .radio-group label { font-size: 13px; }
+  input[type=text], input[type=number] { padding: 6px 8px; font-size: 13px; max-width: 100%; }
+  .btn-primary, .btn-secondary, .btn-danger { padding: 6px 10px; font-size: 12px; }
+  .btn-icon { font-size: 14px; padding: 2px 4px; }
+  .score { font-size: 32px; }
+  .summary-item { font-size: 13px; gap: 6px; }
+  .sheet-view { padding: 10px; }
+  .sheet-header h2 { font-size: 15px; }
+  .sheet-header p { font-size: 12px; }
+  .wordlist .prompt, .dictation .prompt { min-width: 70px; font-size: 14px; }
+  .wordlist .answer, .dictation .answer { font-size: 12px; }
+  .sheet-controls > button { padding: 5px 8px; font-size: 11px; }
+  .direction-toggle button { padding: 4px 7px; font-size: 11px; }
+  .btn-exit { font-size: 13px; }
+}
+
+@media (max-width: 320px){
+  header { padding: 6px 10px; }
+  main { padding: 6px; }
+  .card { padding: 8px; margin-bottom: 10px; }
+  .card h2 { font-size: 13px; }
+  .prompt-word { font-size: 18px; }
+  .test-prompt { padding: 14px 10px; }
+  .btn-primary, .btn-secondary, .btn-danger { padding: 5px 8px; font-size: 11px; }
+  .tabs button { padding: 5px 9px; font-size: 12px; }
+  .assignment-name { font-size: 13px; }
+  .sheet-controls > button { padding: 4px 7px; font-size: 10.5px; }
+  .direction-toggle button { padding: 3px 6px; font-size: 10.5px; }
+  .wordlist .prompt, .dictation .prompt { min-width: 55px; font-size: 13px; }
+  .wordlist .answer, .dictation .answer { font-size: 11px; }
+  .wordlist li, .dictation li { gap: 6px; padding: 5px 1px; }
+  .score { font-size: 28px; }
+  .score-label { font-size: 14px; }
+  .sheet-header h2 { font-size: 14px; }
+  .sheet-view { padding: 8px; }
+  .modal { padding: 6px; }
+  .modal-content { border-radius: 10px; }
+  .modal-header { padding: 10px 12px; }
+  .modal-body { padding: 10px 12px; }
+  .modal-footer { padding: 8px 12px; }
+}
+
+@media (max-width: 260px){
+  header { padding: 5px 8px; }
+  main { padding: 4px; }
+  .card { padding: 6px; margin-bottom: 8px; }
+  .card h2 { font-size: 12px; }
+  .prompt-word { font-size: 16px; }
+  .btn-primary, .btn-secondary, .btn-danger { padding: 4px 6px; font-size: 10px; border-radius: 6px; }
+  .tabs { gap: 4px; }
+  .tabs button { padding: 4px 7px; font-size: 11px; }
+  .assignment-actions { gap: 4px; }
+  .assignment-actions button { flex: 1 1 45%; }
+  .sheet-controls { gap: 4px; }
+  .sheet-controls > button { padding: 3px 5px; font-size: 9.5px; }
+  .direction-toggle { gap: 2px; width: 100%; }
+  .direction-toggle button { padding: 2px 5px; font-size: 9.5px; flex: 1; }
+  .wordlist .prompt, .dictation .prompt { min-width: 45px; font-size: 12px; }
+  .wordlist .answer, .dictation .answer { font-size: 10px; }
+  .wordlist li::before, .dictation li::before { min-width: 16px; font-size: 10px; }
+  .score { font-size: 24px; }
+  .score-label { font-size: 12px; }
+  .summary-item { font-size: 11px; padding: 6px 8px; gap: 4px; }
+  .sheet-header h2 { font-size: 12px; }
+  .sheet-header p { font-size: 10px; }
+  .sheet-view { padding: 6px; }
+  .badge { font-size: 9px; padding: 1px 4px; }
+  .btn-reset { font-size: 14px; }
+  input[type=text], input[type=number] { padding: 4px 6px; font-size: 11px; }
+  .edit-word { flex-wrap: wrap; gap: 4px; font-size: 12px; }
+  .ew-ko { min-width: 0; }
+  .ew-ru { font-size: 11px; }
+  .picker-ko { min-width: 0; font-size: 12px; }
+  .picker-ru { font-size: 11px; }
+  .picker-item { flex-wrap: wrap; gap: 4px; padding: 5px 6px; font-size: 12px; }
+}
+
+@media (max-width: 220px){
+  .assignment-actions button { flex: 1 1 100%; }
+  .sheet-controls > button { flex: 1 1 100%; width: 100%; }
+  .direction-toggle { width: 100%; }
+  .direction-toggle button { flex: 1 1 100%; width: 100%; }
+  .tabs { flex-direction: column; }
+  .tabs button { width: 100%; }
+  .prompt-word { font-size: 14px; }
+  .form-actions .btn-primary { width: 100%; }
+  .card h2 { font-size: 11px; }
+  .wordlist .prompt, .dictation .prompt { min-width: 0; flex: 1 1 100%; }
+  .wordlist .answer, .dictation .answer { flex: 1 1 100%; }
+  .wordlist li, .dictation li { flex-wrap: wrap; }
+  .dictation .answer-input { min-width: 0; flex: 1 1 100%; }
+  main { padding: 3px; }
+  .sheet-view { padding: 4px; }
+  .btn-primary, .btn-secondary, .btn-danger { padding: 3px 5px; font-size: 9px; }
+}
+
+@media print{
+  header, .no-print, #home-view, #test-view, #modal, .sheet-controls { display:none !important; }
+  body{background:#fff}
+  main{padding:0; max-width:none}
+  .sheet-view{padding:0; border:none}
+  .sheet-header{margin-bottom:12px}
+  .wordlist .answer, .dictation .answer{ visibility:visible !important; color:#000 !important; }
+  .wordlist li, .dictation li{ break-inside:avoid; page-break-inside:avoid; border-bottom:1px solid #ccc; padding:8px 4px; }
+  .dictation .answer-input{
+    border:none !important; border-bottom:1.5px solid #000 !important;
+    background:transparent !important; color:#000 !important; font-size:15px !important;
+  }
+  .answer-input.correct, .answer-input.incorrect{ background:transparent !important; color:#000 !important; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <button class="btn-reset" onclick="resetAll()" title="Сбросить все данные">🗑</button>
+</header>
+
+<main>
+  <div id="home-view">
+    <div class="card">
+      <h2>Создать</h2>
+      <div class="tabs">
+        <button class="active" data-tab="dictation" onclick="showCreateTab('dictation')">Диктант</button>
+        <button data-tab="sheet" onclick="showCreateTab('sheet')">Лист для подготовки</button>
+      </div>
+      <div id="create-dictation-form"></div>
+      <div id="create-sheet-form" style="display:none"></div>
+    </div>
+    <div class="card">
+      <h2>Мои диктанты</h2>
+      <div id="dictations-list"></div>
+    </div>
+    <div class="card">
+      <h2>Мои листы для подготовки</h2>
+      <div id="sheets-list"></div>
+    </div>
+  </div>
+  <div id="test-view" style="display:none"></div>
+  <div id="sheet-view" style="display:none"></div>
+</main>
+
+<div id="modal" class="modal" style="display:none">
+  <div class="modal-backdrop" onclick="closeModal()"></div>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="modal-title"></h2>
+      <button onclick="closeModal()" class="btn-icon" style="font-size:18px">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer" id="modal-footer"></div>
+  </div>
+</div>
+
+ <div class="perehod">
+        <a href="/index/index_mido_2.html"><img src="/image/vlevo2.svg" alt=""></a>
+        <a href="/index.html"><img src="/image/vpravo2.svg" alt=""></a>
+    </div>
+
+<script>
+/* ================= СЛОВАРЬ ================= */
+const RAW_VOCAB = [
+ ["가게", "магазин, лавка"],
+["가구", "мебель"],
+["가극", "опера"],
+["가까이", "близко, рядом, около"],
+["가깝다", "близкий"],
+["가끔", "иногда, время от времени"],
+["가난", "бедность, нищета; ~하다 бедный, нищий"],
+["가늘다", "тонкий"],
+["가다", "идти (от говорящего)"],
+["가득", "нар. полностью; ~차다 быть полным (заполненным, забитым) до отказа"],
+["가량", "приблизительно, около"],
+["가르치다", "1) учить, обучать; 2) показывать, указывать"],
+["가르침", "учение"],
+["가리키다", "показывать, указывать"],
+["가만", "спокойный, тихий; ~히 тихо, незаметно"],
+["가뭄", "засуха"],
+["가방", "сумка, портфель"],
+["가슴", "1) грудь; 2) душа"],
+["가운데", "середина; среди"],
+["가을", "осень"],
+["가장", "самый"],
+["가져가다", "уносить"],
+["가져오다", "приносить"],
+["가족", "семья; член семьи"],
+["가지", "1) ветка; 2) сорт, вид"],
+["가지다", "брать, иметь (при себе)"],
+["가치", "цена, стоимость"],
+["가파르다", "крутой (о горах)"],
+["각기", "каждый; разнообразный"],
+["각오", "осознание; приготовление"],
+["간", "промежуток, интервал"],
+["간절하다", "сердечный, искренний, горячий (о желании)"],
+["갈비", "рёбра"],
+["갈아입다", "переодевать(ся)"],
+["갈아타다", "пересаживаться"],
+["같다", "похожий, одинаковый"],
+["같이", "так, как; вместе"],
+["감격", "(глубокое) впечатление, чувство; волнение"],
+["감기", "простуда; ~약 лекарство от простуды"],
+["감다", "мыться; купаться"],
+["감동", "(глубокое) впечатление, чувство; ~되다 быть глубоко тронутым"],
+["감정", "чувство"],
+["감탄", "восхищение"],
+["감히", "нар. сметь, осмелиться"],
+["갑자기", "внезапно, вдруг"],
+["값", "цена; ~지다 дорогой"],
+["갓", "1) только что; 2) корейская шляпа"],
+["강", "река; ~가[-까] берег реки; ~물 вода в реке"],
+["강도", "бандит, разбойник"],
+["강아지", "щенок"],
+["강의", "лекция; занятие"],
+["강조하다", "настаивать; подчеркивать"],
+["강하다", "сильный, крепкий"],
+["강화", "укрепление, усиление; ~하다 укреплять, усиливать"],
+["갖다", "1) см. 가지다 2) разный, всевозможный"],
+["갖추다", "приобретать"],
+["갚다", "отплатить; вернуть долг"],
+["개", "1) собака 2) сч. слово штука"],
+["개교하다", "открывать (учебное заведение), начинать занятия"],
+["개구리", "лягушка"],
+["개발", "разработка; ~하다 разрабатывать"],
+["개울", "ручей"],
+["개이다", "проясняться (о небе)"],
+["개혁", "реформа, преобразование"],
+["거느리다", "вести за собой"],
+["거두다", "собирать, убирать"],
+["거리", "1) расстояние; 2) улица; ~바닥 асфальт, полотно дороги"],
+["거의", "почти, едва"],
+["거짓", "ложный, фальшивый; ~말 ложь; ~말쟁이 лжец, врун"],
+["걱정", "беспокойство; ~하다 беспокоиться"],
+["건강", "здоровье; ~하다 быть здоровым"],
+["건너가다", "переходить"],
+["건너편", "противоположная сторона"],
+["건립하다", "воздвигать, создавать (организацию)"],
+["건물", "здание, строение"],
+["건설", "строительство; ~하다 строить"],
+["건축", "стройка; ~가 строитель; ~하다 строить, возводить"],
+["걷다", "ходить пешком"],
+["걸다", "вешать"],
+["걸리다", "1) висеть, быть повешенным; 2) занимать (о времени)"],
+["걸상", "стул, скамья"],
+["걸음", "шаг"],
+["검사", "проверка, осмотр, контроль"],
+["것", "1) предмет, вещь; 2) сл. имя"],
+["겉", "внешняя сторона (чего - л.)"],
+["게으르다", "ленивый; 게을리 하다 - лениться"],
+["겨누다", "целиться"],
+["겨우", "с трудом, едва, еле"],
+["겨울", "зима"],
+["견디다", "терпеть, выдерживать"],
+["견학", "экскурсия, осмотр"],
+["결과", "результат"],
+["결국", "в конце концов"],
+["결석하다", "отсутствовать (на занятиях)"],
+["결심하다", "решить(ся)"],
+["결정", "решение; ~하다 решать"],
+["결혼", "женитьба, брак; ~식 свадьба, церемония бракосочетания"],
+["경", "примерно, около"],
+["경고문", "предупреждение (текст)"],
+["경기", "соревнование; ~장 стадион, спортплощадка"],
+["경례", "честь"],
+["경비", "расходы, издержки"],
+["경우", "случай, ситуация"],
+["경쟁", "конкуренция; ~하다 конкурировать"],
+["경제", "экономика"],
+["경찰", "полиция"],
+["경치", "природа, пейзаж"],
+["경향", "тенденция"],
+["경험", "опыт"],
+["곁", "рядом, сбоку"],
+["계란", "яйцо"],
+["계속", "продолжение; ~하다 продолжать(ся)"],
+["계시다", "вежл. быть, находиться"],
+["계약", "договор, контракт; ~서 текст договора (контракта)"],
+["계획", "план"],
+["고개", "1) голова; 2) перевал"],
+["고기", "мясо, рыба; ~잡이 рыбалка"],
+["고르다", "1) выбирать; 2) ровный"],
+["고마움", "благодарность"],
+["고맙다", "прил. быть благодарным"],
+["고민", "мука, страдание"],
+["고분", "могильный курган"],
+["고생", "невзгода, лишение; ~하다 страдать"],
+["고속", "большая скорость; ~도 1) скоростное шоссе, 2) высокие темпы"],
+["고아원", "интернат, детдом, приют"],
+["고양이", "кошка"],
+["고장", "поломка, неисправность; ~나다 выйти из строя, сломаться"],
+["고적", "памятник старины; ~지 памятные места"],
+["고층", "многоэтажный"],
+["고치다", "чинить, исправлять"],
+["고프다", "см. 배 고프다"],
+["고향", "родина, родные места"],
+["곡", "1) зерно 2) сч. слово для песен"],
+["곡식", "зерно, злаки"],
+["곤란", "трудность, затруднение; ~하다 трудный"],
+["곧", "сразу же, тут же, сейчас"],
+["곰", "медведь"],
+["곱다", "красивый"],
+["곳", "место; ~곳에 везде, повсюду, повсеместно"],
+["공간", "пространство, промежуток"],
+["공격", "атака, штурм, нападение; ~하다 атаковать, штурмовать, нападать"],
+["공부", "учеба; ~하다 учить(ся)"],
+["공사", "строительные работы, строительство"],
+["공연", "спектакль; ~하다 ставить (спектакль)"],
+["공원", "парк"],
+["공장", "завод; цех"],
+["공책", "тетрадь"],
+["공항", "аэропорт"],
+["과", "отдел, раздел; урок"],
+["과거", "1) прошлое; 2) экзамен на государственный чин"],
+["과실", "фрукт, плод"],
+["과연", "в самом деле"],
+["과일", "фрукты"],
+["과자", "кондитерское изделие (конфеты, печенье и т.п.)"],
+["과제", "задание, задача"],
+["관계", "отношение, связь"],
+["관광", "туризм; ~객 турист; ~명소 знаменитые туристические места; ~지 туристический центр"],
+["관람", "осмотр; ~객 посетитель"],
+["관습", "привычка"],
+["광경", "зрелище, вид"],
+["광고", "реклама; ~문 текст объявления (рекламы); ~하다 рекламировать"],
+["광물", "минерал; руда"],
+["광학", "оптика"],
+["괜찮다", "неплохой, сносный"],
+["괴롭히다", "огорчать; мучить"],
+["괴상하다", "причудливый"],
+["교과서", "учебник"],
+["교수", "профессор"],
+["교실", "учебный класс, аудитория"],
+["교외", "пригород"],
+["교육", "образование; ~원 образовательный центр; ~하다 обучать, воспитывать"],
+["교통", "движение, сообщение, коммуникации; ~문제 транспортные проблемы; ~사고 дорожно-транспортное происшествие; ~편 средство передвижения"],
+["교회", "церковь"],
+["교훈", "урок, поучение"],
+["구경", "осмотр, экскурсия; ~표 входной билет; ~하다 осматривать"],
+["구두", "туфли, ботинки, обувь"],
+["구름", "облако, туча"],
+["구멍", "отверстие, дыра"],
+["구석", "край, угол"],
+["구슬프다", "грустный, печальный"],
+["구원", "спасение; ~하다 спасать"],
+["구조", "1) конструкция, структура, устройство; 2) спасение; оказание помощи"],
+["구하다", "1) спасать; 2) доставать"],
+["국가", "государство"],
+["국기", "государственный флаг"],
+["국내", "1) отечественный; 2) внутри страны, внутренний"],
+["국립", "государственный"],
+["국민", "народ, нация"],
+["국수", "куксу (корейская лапша)"],
+["국회", "национальное собрание, парламент"],
+["군", "уезд"],
+["군대", "армия"],
+["굳다", "твердый, прочный"],
+["굴", "пещера, нора"],
+["굵다", "толстый"],
+["굶다", "голодать"],
+["굽다", "1) сгибать; 2) жарить"],
+["궁궐", "дворец"],
+["궁금하다", "тревожиться, беспокоиться"],
+["권투", "бокс; ~선수 боксер"],
+["권하다", "предлагать"],
+["귀국", "возвращение на родину"],
+["귀엽다", "милый, симпатичный"],
+["귀중하다", "дорогой, благородный"],
+["규모", "масштаб, размер"],
+["규율", "порядок, дисциплина"],
+["규칙", "правило; ~적 регулярный, правильный"],
+["귤", "цитрусовые (мандарин, апельсин)"],
+["그", "(э)тот; ~분 вежл. он, она"],
+["그것", "(э)то; он, она, оно"],
+["그냥", "1) в таком виде (так), как есть; 2) как и раньше, по-прежнему; 3) просто; как ни в чем не бывало"],
+["그녀", "она"],
+["그늘", "тень"],
+["그대로", "так; в таком виде"],
+["그래", "да; так; хорошо"],
+["그래도", "но; однако"],
+["그래서", "поэтому"],
+["그러나", "но; однако"],
+["그러다", "делать так"],
+["그러면", "тогда; в таком случае"],
+["그런데", "но; однако"],
+["그럼", "в таком случае; тогда"],
+["그렇게", "так"],
+["그릇", "посуда; тарелка"],
+["그리", "так"],
+["그리고", "и; при этом; затем"],
+["그리다", "рисовать"],
+["그림", "рисунок, картина"],
+["그립다", "хотеть видеть; тосковать"],
+["그만", "хватит, достаточно"],
+["그제", "позавчера"],
+["그후", "после этого"],
+["극동", "Дальний Восток"],
+["극복", "преодоление; ~하다 преодолевать; побеждать"],
+["극장", "театр"],
+["근대", "новое время"],
+["근래", "современность"],
+["근로자", "сущ. трудящийся"],
+["근무", "служба, работа; ~시간 время работы; ~하다 работать"],
+["근심", "тревога, беспокойство"],
+["근처", "окрестность; вблизи"],
+["글", "письмо; текст; ~씨 почерк; ~자 [짜] буква"],
+["글쎄", "да; пожалуй; впрочем"],
+["금", "золото"],
+["금년", "этот год"],
+["금연", "запрещение курения"],
+["금요일", "пятница"],
+["급속하다", "поспешный, быстрый"],
+["급제하다", "сдать экзамены на чин"],
+["급하다", "быстрый, скорый, поспешный, срочный"],
+["긷다", "черпать, набирать воду"],
+["기구", "орудие, инструмент, аппарат, прибор"],
+["기계", "машина, механизм"],
+["기념", "память; ~하다 отмечать, поминать"],
+["기다", "ползать"],
+["기다리다", "ждать, ожидать"],
+["기대", "надежда, ожидание; ~하다 надеяться, ждать"],
+["기록", "запись, рекорд; ~하다 записывать"],
+["기르다", "1) выращивать, откармливать; держать (скот); 2) воспитывать, прививать (навыки)"],
+["기름", "масло; жидкое топливо"],
+["기묘하다", "странный, причудливый"],
+["기분", "настроение"],
+["기쁘다", "радостный, веселый"],
+["기쁨", "радость"],
+["기사", "1) инженер; 2) статья (в газете)"],
+["기숙사", "общежитие"],
+["기술", "техника, технология"],
+["기슭", "подножие; берег; край"],
+["기억", "память; ~하다 помнить"],
+["기업", "предпринимательство, предпринимательская деятельность"],
+["기여", "вклад; ~하다 делать вклад"],
+["기원", "начало, происхождение, источник; ~하다 происходить"],
+["기차", "поезд"],
+["기초", "фундамент, основа"],
+["기회", "(удобный) случай, подходящий момент, шанс"],
+["길", "дорога"],
+["길다", "длинный"],
+["길이", "длина"],
+["김치", "кимчхи"],
+["깊다", "глубокий"],
+["까치", "сорока"],
+["깎다", "строгать; стричь, брить"],
+["깜깜하다", "тёмный, беспросветный"],
+["깜짝", "обр. слово, выражающее удивление, испуг, страх"],
+["깡충깡충", "обр. слово прыг-скок"],
+["깨끗이", "чисто"],
+["깨끗하다", "чистый"],
+["깨다", "просыпаться"],
+["깨닫다", "понять, осознать"],
+["깨우다", "будить, пробуждать"],
+["꺼내다", "вытаскивать, доставать"],
+["꺾다", "ломать"],
+["껌벅", "неожиданно, вдруг, мгновенно"],
+["껌벅이다", "мерцать, мигать, моргать; внезапно потерять сознание"],
+["껍질", "кора, кожура"],
+["꼬다", "скручивать, вить"],
+["꼭", "обязательно"],
+["꼽다", "загибать (пальцы)"],
+["꽂다", "вставлять, втыкать"],
+["꽃", "цветок; ~병 ваза; ~다발 венок"],
+["꾀꼬리", "соловей"],
+["꾸리다", "приготовливать, устраивать, обставлять"],
+["꾸미다", "украшать; устраивать"],
+["꿈", "сон; ~꾸다 сниться; мечтать"],
+["끄다", "выключать"],
+["끊다", "рвать, обрезать; 담배 (술)를 끊다 - бросать курить (пить)"],
+["끊임없이", "непрерывно"],
+["끊히다", "обрываться; разрываться; прекращаться, прерываться"],
+["끌다", "тащить, везти"],
+["끝", "конец; ~나다 заканчиваться; ~내다 заканчивать, завершать"],
+["끝마치다", "заканчивать"],
+["끼니", "прием пищи"],
+["끼다", "вставлять, вкладывать, помещать (между чем-л.)"],
+["끼얹다", "обсыпать, обливать"],
+["나", "я"],
+["나가다", "выходить"],
+["나그네", "путник, странник"],
+["나날이", "ежедневно"],
+["나누다", "делить"],
+["나뉘다", "быть разделенным"],
+["나타나다", "появляться, возникать"],
+["나라", "страна"],
+["나무", "дерево"],
+["나무라다", "ругать, бранить"],
+["나붓기다", "колыхаться; колебаться"],
+["나빠지다", "ухудшаться"],
+["나쁘다", "плохой"],
+["나서다", "выходить, выступать"],
+["나아가다", "двигаться (вперед), продвигаться, прогрессировать"],
+["나오다", "выходить"],
+["나이", "возраст"],
+["나중에", "потом, в конце"],
+["나타내다", "выявлять, отражать"],
+["낙제하다", "провалиться (на экзам.)"],
+["낚시", "удочка; ~질하다 удить"],
+["난민", "беженец"],
+["날", "день"],
+["날다", "летать"],
+["날리다", "1) запускать (в воздух); 2) быть унесенным (ветром)"],
+["날씨", "погода"],
+["남", "чужой"],
+["남기다", "оставлять"],
+["남다", "оставаться"],
+["남북", "юг и север"],
+["남자", "мужчина"],
+["남쪽", "юг, южная сторона"],
+["남탕", "мужское отделение (в бане)"],
+["남편", "муж"],
+["남해", "Южное море"],
+["낫다", "быть лучше; улучшаться"],
+["낮", "день"],
+["낮다", "низкий"],
+["낯", "лицо"],
+["낳다", "родить(ся)"],
+["내", "я; мой"],
+["내다", "ф. побуд. залога от 나다"],
+["내다보다", "выглядывать (в окно)"],
+["내리다", "спускать(ся); падать"],
+["내리우다", "спускать, опускать"],
+["내버리다", "выбрасывать"],
+["내보내다", "отправлять"],
+["내용", "содержание"],
+["내일", "завтра"],
+["내주", "следующая неделя"],
+["냉수", "холодная вода"],
+["냉장고", "холодильник"],
+["냉탕", "холодная ванна"],
+["너", "ты"],
+["너무", "слишком, чересчур"],
+["너울너울", "плавно, медленно"],
+["널리", "широко"],
+["넓다", "широкий"],
+["넓이", "ширина"],
+["넘다", "переходить, переваливать"],
+["넘어지다", "рухнуть"],
+["넣다", "ставить, класть (внутрь)"],
+["네", "ты; твой"],
+["년", "суф. год"],
+["노동", "труд; ~자 рабочий"],
+["노랑나비", "желтая бабочка (капустница)"],
+["노래", "песня"],
+["노인", "старик"],
+["노임", "зарплата"],
+["녹다", "таять"],
+["논", "орошаемое (заливное) поле"],
+["논문", "статья, публикация"],
+["놀다", "гулять, веселиться"],
+["놀리다", "ф. побуд. залог. от 놀다"],
+["놀음", "игра"],
+["놈", "презр. человек, тип"],
+["농구", "баскетбол; ~팀 баскетбольная команда"],
+["농담", "шутка; ~하다 шутить"],
+["농부", "крестьянин"],
+["농사", "сельхозработы"],
+["농장", "ферма"],
+["농촌", "деревня"],
+["높다", "высокий"],
+["높이", "1) высоко; 2) высота"],
+["놓다", "класть, ставить"],
+["놓치다", "упускать"],
+["누구", "кто; ~인가 кто-то"],
+["누더기", "лохмотья"],
+["누르다", "1) желтый; 2) давить, жать"],
+["누이", "сестра; ~동생 младшая сестра"],
+["눈", "1) глаз; 2) снег"],
+["눈물", "слезы"],
+["눈치", "смекалка, догадливость"],
+["눕다", "ложиться"],
+["뉘", "см. 누구"],
+["느끼다", "чувствовать"],
+["느낌", "чувство"],
+["늘", "всегда, постоянно"],
+["늘다", "растягиваться, увеличиваться"],
+["늘리다", "увеличивать"],
+["늘어나다", "увеличиваться; расти"],
+["늘이다", "удлинять, растягивать"],
+["능력", "способность"],
+["늦다", "поздний; опаздывать"],
+["다", "все; весь, полностью"],
+["다가서다", "приближаться"],
+["다가오다", "подходить, приближаться"],
+["다달이", "ежемесячно"],
+["다니다", "ходить (туда-сюда); ~에 다니다 ходить в школу"],
+["다르다", "другой; быть другим"],
+["다리", "1) мост; 2) нога"],
+["다만", "только; лишь"],
+["다방", "чайная, кафе"],
+["다스리다", "править, управлять"],
+["다시", "опять, снова"],
+["다음", "следующий"],
+["다이어트", "диета"],
+["다치다", "пораниться, удариться"],
+["다행히", "к счастью"],
+["닦다", "1) чистить; 2) прокладывать (дорогу)"],
+["단과대학", "институт; колледж"],
+["단련하다", "закаляться"],
+["단어", "слово"],
+["단장", "туалет (приведение себя в порядок)"],
+["단정하다", "опрятный, аккуратный"],
+["단체", "организация, коллектив"],
+["단풍", "1) клён; 2) желтые и красные листья (осенью)"],
+["닫다", "1) закрывать; 2) убегать"],
+["달", "месяц, луна"],
+["달구지", "телега, повозка, подвода"],
+["달라지다", "отличаться; изменяться"],
+["달리", "в отличие от; по-другому"],
+["달리다", "бежать, бегать"],
+["닭", "курица"],
+["담그다", "погружать (в жидкость), мариновать, солить; 김치를 ~ солить кимчхи"],
+["담기다", "ф. страд. залога от 담그다"],
+["담배", "табак, сигареты"],
+["답답하다", "скучный, надоедливый"],
+["당", "партия"],
+["당부하다", "просить; наказывать, поручать"],
+["당시", "тогда; в то время"],
+["당신", "Вы"],
+["닿다", "касаться; достигать, прибывать"],
+["대", "преф. большой"],
+["대개", "в основном"],
+["대기", "1) атмосфера; 2) ожидание"],
+["대단히", "очень"],
+["대답", "ответ; ~하다 отвечать"],
+["대로", "проспект"],
+["대륙", "материк, континент"],
+["대문", "ворота"],
+["대사", "посол"],
+["대접", "угощение, прием; ~하다 угощать, принимать"],
+["대출", "выдавать (в кредит), ссужать"],
+["대통령", "президент (страны)"],
+["대표", "представительство; ~자 представитель; ~적 типичный, характерный; ~하다 представлять"],
+["대하다", "относиться"],
+["대학", "институт"],
+["대학교", "университет"],
+["대한민국", "Республика Корея"],
+["대회", "съезд, конгресс; 체육~ спартакиада"],
+["댁", "вежл. (Ваш) дом"],
+["더", "ещё, более"],
+["더럽다", "грязный"],
+["더불어", "вместе с"],
+["더욱", "ещё, более"],
+["덕", "добродетель"],
+["덥다", "теплый, жаркий"],
+["덥히다", "согревать, отапливать"],
+["덮다", "покрывать; закрывать"],
+["덮이다", "быть покрытым (накрытым, закрытым)"],
+["데리다", "брать с собой, приводить"],
+["도", "1) принцип; 2) градус; 3) провинция"],
+["도달하다", "доходить, достигать"],
+["도둑", "разбойник, вор"],
+["도로", "дорога"],
+["도망", "побег, бегство; ~가다 убегать, спасаться бегством; ~치다 обращаться в бегство"],
+["도무지", "совсем не"],
+["도서관", "библиотека"],
+["도시", "город"],
+["도시락", "еда в коробке (на завтрак)"],
+["도움", "помощь"],
+["도착", "прибытие; ~하다 прибывать"],
+["독", "яд; ~하다 ядовитый; крепкий"],
+["독어", "немецкий язык"],
+["독일", "Германия; ~사람 немец; ~어 немецкий язык"],
+["돈", "деньги"],
+["돈꾸러미", "кошель; (связка монет)"],
+["돋다", "появляться, всходить"],
+["돋우다", "приподнимать"],
+["돌", "камень; ~에 걸리다 споткнуться о камень"],
+["돌[날]", "1) годовщина; 2) день рождения (у годовалого ребенка)"],
+["돌다", "крутиться, вертеться"],
+["돌리다", "1) крутить; вертеть; вращать 2) возвращать"],
+["돌아가다", "1) кружиться, вертеться; 2) возвращаться, уходить; 3) умирать"],
+["돌아오다", "возвращаться, приходить"],
+["돕다", "помогать, оказывать помощь"],
+["돗자리", "циновка"],
+["동", "восток"],
+["동급생", "одноклассник"],
+["동네", "деревня, селение"],
+["동북", "северо-восток"],
+["동생", "младший брат, младшая сестра"],
+["동시", "одно и то же время"],
+["동안", "в течение"],
+["동창생", "школьный товарищ, товарищ по учебе, однокашник"],
+["동해", "Восточное (Японское) море"],
+["돼지", "свинья; ~고기 свинина"],
+["되다", "становиться; превращаться; быть"],
+["두껍다", "толстый"],
+["두다", "ставить, класть; 두고 오다 оставлять, покидать"],
+["둘레", "окружность"],
+["둥그래지다", "становиться круглым, округляться"],
+["둥글다", "круглый"],
+["뒤", "зад, задняя сторона"],
+["뒹굴다", "кувыркаться"],
+["드디어", "наконец, в конце концов"],
+["드리다", "вежл. давать, вручать"],
+["드리우다", "1) опускать, свешивать 2) висеть, свешиваться"],
+["드물다", "редкий"],
+["듣다", "слышать; слушать"],
+["들", "поле, луг"],
+["들다", "1) входить 2) брать (в руки); 3) вежл. есть, пить"],
+["들르다", "заходить, заглядывать"],
+["들어가다", "входить, заходить"],
+["들어서다", "входить, вступать"],
+["들어오다", "входить, заходить"],
+["들여다보다", "смотреть внутрь"],
+["들이다", "заставлять (позволять) входить; впускать"],
+["등", "спина; ~을 밀다 тереть спину"],
+["등록", "регистрация; ~금 регистр. сбор; плата за обучение"],
+["등산", "восхождение на гору, альпинизм; ~객 альпинист; ~하다 восходить на гору"],
+["등잔불", "лампада"],
+["따뜻하다", "теплый"],
+["따라", "вслед за; ~가다 идти вслед за кем-л."],
+["따르다", "следовать за кем-л."],
+["따르릉", "обр. слово, подражание грохоту, взрыву"],
+["따지다", "докапываться, разбираться"],
+["딸", "дочь"],
+["땀", "пот"],
+["땅", "суша, земля, почва"],
+["때", "время, пора"],
+["때때로", "иногда, время от времени"],
+["때리다", "бить, избивать, ударять"],
+["때문에", "причина; ~에 по причине, из-за"],
+["떠나다", "отправляться; оставлять, покидать"],
+["떠들다", "шуметь, кричать"],
+["떡", "рисовый паровой хлебец"],
+["떨리다", "трястись, дрожать"],
+["떨어지다", "падать, опадать; 시험에서 ~ провалиться на экзамене; 대학에서 ~ быть отчисленным из института"],
+["떨치다", "приобретать известность"],
+["또", "снова, опять; и, еще"],
+["똑똑하다", "ясный; отчетливый; четкий"],
+["뛰다", "прыгать, подпрыгивать; подскакивать, скакать; бежать"],
+["뜨겁다", "горячий, жаркий"],
+["뜨다", "1) всходить (о солнце); 2) открывать (глаза)"],
+["뜯다", "рвать, срывать"],
+["뜻", "значение, смысл; воля, замысел"],
+["라디오", "радио"],
+["러시아", "Россия; ~말 русский язык; ~사람 русский"],
+["로봇", "робот"],
+["리", "1) ли (мера длины, равная 0,393 м); 2) основание, повод"],
+["마당", "двор; арена"],
+["마다", "каждый"],
+["마련하다", "подготовить, устроить"],
+["마르다", "1) сухой; 2) сохнуть, высыхать"],
+["마리", "сч. сл. для животных"],
+["마시다", "пить"],
+["마을", "деревня, поселок"],
+["마음", "душа; ~대로 по своему усмотрению; ~껏 от души, вдоволь; ~씨 душа; нрав; ~에 맞다(들다) быть по душе, нравиться"],
+["마중하다", "встречать"],
+["마지막", "последний"],
+["마차", "телега, экипаж"],
+["마찬가지", "одинаковый, такой же; ~로 точно так же, одинаково"],
+["마치", "словно, будто"],
+["마치다", "кончать(ся), заканчивать(ся)"],
+["마침", "как раз, кстати, именно"],
+["마침내", "наконец"],
+["막", "занавес"],
+["막내", "младший"],
+["막다", "преграждать, загораживать"],
+["만", "десять тысяч"],
+["만나다", "встречать(ся)"],
+["만년필", "авторучка"],
+["만두", "пельмени"],
+["만들다", "делать, изготавливать"],
+["만약", "если; допустим (предположим), что"],
+["만원경", "бинокль"],
+["만족하다", "быть удовлетворенным"],
+["만지다", "щупать, ощупывать"],
+["많다", "многочисленный; много"],
+["맏", "преф. старший"],
+["말", "1) конь; 2) слово; 3) язык; ~을 걸다 заводить разговор"],
+["말", "суф. конец"],
+["말씀", "вежл. слово, речь; ~하다 говорить, рассказывать"],
+["말하다", "говорить, рассказывать"],
+["맑다", "ясный, чистый; прозрачный"],
+["맛", "вкус; ~ 없다 невкусный; ~을 보다 пробовать на вкус; ~있다 вкусный, аппетитный"],
+["맞다", "1) подходить, соответствовать; 2) встречать, отмечать; 3) попадать (под дождь); 4) ударяться"],
+["맞이하다", "встречать; принимать"],
+["맞춤법[-뻡]", "орфография"],
+["맡기다", "поручать (кому-л.); доверять, вверять"],
+["맡다", "брать на себя (ответственность)"],
+["매다", "связывать, завязывать"],
+["매섭다", "бессердечный; лютый, свирепый"],
+["매연", "дым; выхлоп (газов)"],
+["매우", "очень"],
+["매일", "каждый день"],
+["맥주", "пиво"],
+["맵다", "острый (о пище)"],
+["머리", "голова; ~가 나쁘다 глупый; ~가 좋다 умный"],
+["머무르다", "останавливаться"],
+["먹다", "есть; пить"],
+["먹물", "жидкая тушь"],
+["먹히다", "быть съеденным"],
+["먼저", "сначала; раньше"],
+["먼지", "пыль"],
+["멀다", "далекий, дальний; давний"],
+["멀리", "далеко"],
+["멀어지다", "удаляться"],
+["멈추다", "прекращаться, переставать, останавливаться"],
+["멍멍", "обр. слово подражание лаю собаки; ~거리다 лаять, гавкать"],
+["멎다", "прекращаться, заканчиваться"],
+["메마르다", "сухой, увядший; невыразительный, тусклый; вянуть"],
+["메모하다", "запоминать; помечать"],
+["메우다", "заполнять"],
+["면적", "площадь"],
+["면제", "освобождение (от обязанностей, ответственности)"],
+["멸망", "гибель"],
+["명소", "достопримечательное место"],
+["명칭", "название, наименование"],
+["명필", "знаменитый каллиграф"],
+["명함", "визитная карточка"],
+["몇", "сколько; несколько"],
+["모교", "родная школа"],
+["모국어", "родной язык"],
+["모두", "все; всё"],
+["모든", "весь, все"],
+["모르다", "не знать; не уметь"],
+["모습", "облик, наружность, внешний вид"],
+["모시다", "1) заботиться (о родителях и т.п.), 2) сопровождать, провожать (вышестоящего)"],
+["모으다", "собирать; копить"],
+["모양", "вид, внешность, облик"],
+["모이다", "собираться"],
+["모임", "сбор, собрание"],
+["모자", "шапка, шляпа, головной убор"],
+["모집", "набор, прием, вербовка; сбор; призыв"],
+["목", "шея, горло, гортань"],
+["목사[님]", "священник, пастор"],
+["목소리", "голос"],
+["목욕", "купание, мытьё; ~탕 баня"],
+["목장", "животноводческая ферма"],
+["목청", "голос; голосовые связки; ~껏 что есть мочи, во всю глотку"],
+["목표", "цель, объект"],
+["몫", "доля, часть"],
+["몰다", "гнать, загонять; 차를 ~ водить машину"],
+["몰리다", "быть загнанным (куда-либо); быть управляемым (кем-либо)"],
+["몸", "тело, туловище"],
+["몸차림", "одежда, наряд"],
+["몸통", "туловище, корпус"],
+["몹시", "очень, весьма"],
+["무겁다", "тяжелый"],
+["무게", "вес"],
+["무너지다", "рушиться, обваливаться"],
+["무덥다", "душный"],
+["무서움", "страх"],
+["무섭다", "страшный"],
+["무슨", "какой, который"],
+["무시하다", "игнорировать, пренебрегать"],
+["무엇", "что; что-то; ~인가 что-нибудь"],
+["무지개", "радуга"],
+["무척", "очень, чрезмерно, безмерно"],
+["묵다", "останавливаться на ночлег; оставаться погостить"],
+["묶음", "связка, вязанка, сноп"],
+["문", "дверь, ворота"],
+["문법[-뻡]", "грамматика"],
+["문안", "осведомление о здоровье"],
+["문장", "предложение"],
+["문제", "вопрос, проблема, задача"],
+["문화", "культура"],
+["묻다", "1) спрашивать; 2) зарывать, закапывать; хоронить"],
+["물", "вода"],
+["물가[-까]", "цены на товары"],
+["물건", "вещь, предмет"],
+["물고기[-꼬-]", "рыба"],
+["물다", "1) платить; 2) брать в рот; кусать, жалить"],
+["물들다", "окрашиваться"],
+["물론", "конечно, безусловно"],
+["물리다", "быть укушенным (ужаленным)"],
+["물리학", "физика"],
+["물음", "вопрос"],
+["뭉클하다", "щемить (в груди)"],
+["미", "красота"],
+["미국", "Америка"],
+["미끄럽다", "скользкий"],
+["미래", "будущее, грядущее"],
+["미리", "заранее"],
+["미소", "улыбка; ~를 짓다 улыбаться"],
+["미술", "изобразительное искусство"],
+["미스", "мисс, госпожа"],
+["미어지다", "продырявливаться, разрываться"],
+["미워하다", "не любить; не нравиться"],
+["미인", "красавица"],
+["미터", "метр"],
+["민망하다", "жалкий, досадный"],
+["믿다", "верить"],
+["믿음", "вера"],
+["밀다", "толкать, отталкивать"],
+["밀리다", "быть вытесненным; хлынуть потоком"],
+["밉다", "противный, омерзительный"],
+["밑", "нижняя часть; снизу"],
+["바깥", "сущ. внешний, наружный"],
+["바꾸다", "менять, обменивать"],
+["바뀌다", "меняться, заменяться"],
+["바다", "море"],
+["바닥", "1) пол; 2) полотно (дороги), асфальт; 3) днище, дно"],
+["바닷가", "берег моря"],
+["바닷물", "морская вода"],
+["바라다", "надеяться; желать, хотеть"],
+["바라보다", "смотреть прямо; смотреть вдаль"],
+["바람", "1) ветер; 2) сл. имя"],
+["바로", "точно, прямо, как раз, именно"],
+["바르다", "1) прямой; правильный; честный 2) мазать, намазывать"],
+["바보", "дурак"],
+["바쁘다", "быть занятым; спешить"],
+["바위", "скала; гора"],
+["바윗길", "горная тропа"],
+["박물관", "музей"],
+["박박", "обр. сл. царапать, скрести"],
+["박해", "притеснение, преследование"],
+["밖", "вне (чего-л.); кроме"],
+["반", "1) группа, класс; 2) половина"],
+["반가워하다", "радоваться"],
+["반갑다", "приятный, радостный"],
+["반기다", "радовать (кого-л.)"],
+["반도", "полуостров"],
+["반드시", "непременно"],
+["반복", "повторение"],
+["반찬", "гарнир (к мясу)"],
+["받다", "брать, получать"],
+["받들다", "поддерживать; почитать"],
+["받아들이다", "принимать, воспринимать, заимствовать"],
+["발", "нога (ступня)"],
+["발걸음[-껄-]", "шаг"],
+["발견하다[-껸-]", "обнаруживать"],
+["발길[-낄]", "1) шаг 2) наплыв, поток; ~을 돌리다 повернуться, развернуться, уйти"],
+["발음", "произношение"],
+["발자국[-짜-]", "след (ноги)"],
+["발전[-쩐]", "развитие, развертывание; ~하다 развивать(ся)"],
+["발표", "публикация, сообщение; ~하다 публиковать; делать доклад"],
+["밝다", "ясный, яркий"],
+["밝히다", "освещать, озарять"],
+["밟다", "ступать, наступать, топтать"],
+["밤", "1) ночь; 2) каштан"],
+["밥", "рис; пища, еда; ~맛 аппетит; вкус; ~상 обеденный стол"],
+["방", "комната"],
+["방문", "посещение, визит; ~하다 посещать, навещать, наносить (визит)"],
+["방법", "метод, способ; средство,"],
+["방송", "[tele-radio] передача"],
+["방식", "метод, способ, система"],
+["방안", "предложение, проект, план"],
+["방학", "каникулы"],
+["방해", "препятствие, помеха; ~하다 мешать, препятствовать"],
+["밭", "(суходольное) поле"],
+["배", "1) живот; ~ 고프다 быть голодным, проголодаться; ~ 부르다 быть сытым, насытиться 2) лодка; 3) груша 4) раз"],
+["배우", "артист, актер"],
+["배우다", "учить(ся)"],
+["백성", "простолюдин"],
+["백화점", "универсальный магазин"],
+["뱉다", "плевать, выплевывать"],
+["버들", "ива"],
+["버릇", "привычка"],
+["버리다", "бросать, оставлять"],
+["버스", "автобус"],
+["번", "раз"],
+["번역", "перевод; ~하다 переводить"],
+["번쩍", "обр. слово резко, быстро"],
+["번호", "номер, шифр"],
+["벌", "наказание, кара"],
+["벌다", "зарабатывать"],
+["벌떡", "обр. слово вскакивать"],
+["벌레", "насекомое"],
+["벌리다", "образовывать (щель); раскрывать (рот)"],
+["벌써", "уже"],
+["벌[판]", "поле, равнина"],
+["범", "тигр"],
+["범람하다", "разливаться, выходить из берегов"],
+["범인", "преступник"],
+["법", "правило, закон"],
+["법률", "см. 법"],
+["법칙", "правило, закон, закономерность"],
+["벗", "друг, соратник"],
+["벗다", "снимать (одежду), раздеться"],
+["벙어리", "немой"],
+["베다", "резать; жать; косить"],
+["베풀다", "учреждать, создавать, сооружать; устраивать (обед, ужин)"],
+["벽", "стена"],
+["변두리", "край, окраина"],
+["별", "звезда"],
+["별로", "особенно"],
+["별일", "неожиданность, происшествие"],
+["별장[-짱]", "загородный дом; дача"],
+["벼슬", "должность, чин"],
+["병", "болезнь; ~이 나다 заболеть"],
+["병상", "болезненное состояние; состояние больного; постель больного"],
+["병아리", "цыпленок"],
+["병원", "больница, госпиталь"],
+["보다", "смотреть; видеть"],
+["보답하다", "отблагодарить"],
+["보이다", "1) быть видным, виднеться 2) казаться"],
+["보존", "сохранение; консервация; ~하다 хранить, сохранять"],
+["보충", "дополнение; ~하다 дополнять, восполнять"],
+["보통", "1) обычный, обыкновенный; 2) обычно, как правило"],
+["보호", "защита, охрана; ~원 сторож, охранник; ~하다 защищать, охранять"],
+["복습", "повторение"],
+["복잡하다", "сложный, запутанный"],
+["볶다", "жарить, тушить"],
+["본", "преф. 1) основной, коренной; 2) этот, данный"],
+["본문", "текст"],
+["봄", "весна"],
+["봉[우리]", "вершина"],
+["봉투", "конверт"],
+["부끄럽다", "стыдливый, застенчивый"],
+["부드럽다", "мягкий (на ощупь)"],
+["부딪히다", "удариться, столкнуться"],
+["부럽다", "прил. испытывать зависть"],
+["부르다", "1) звать, приглашать; 2) называть 3) см. 배 부르다"],
+["부름", "призыв, зов"],
+["부모", "родители"],
+["부분", "часть"],
+["부상", "рана"],
+["부엌", "кухня"],
+["부인", "1) замужняя женщина; 2) вежл. Ваша супруга"],
+["부자", "богач"],
+["부지런하다", "трудолюбивый"],
+["부채", "веер"],
+["부치다", "1) прилипать, приклеивать; 2) посылать, отправлять"],
+["부탁", "просьба, поручение; ~하다 просить, поручать"],
+["북극점", "Северный полюс"],
+["분", "1) вежл. человек; 2) минута"],
+["분명하다", "ясный, явный, определенный, отчетливый"],
+["분위기", "атмосфера"],
+["분주하다", "занятой, спешный"],
+["불", "огонь, пламя; свет; ~고기 говядина, поджаренная на огне"],
+["불굴", "нестибаемый, непреклонный"],
+["불다", "дуть, раздувать"],
+["불리다", "1) называться, прозываться; 2) быть сдутым (ветром)"],
+["불빛[-뺃]", "отсвет, отблеск"],
+["불어나다", "наполняться, разбухать"],
+["불편하다", "неудобный"],
+["붙다", "приставать, прилипать"],
+["붙이다", "см. 부치다"],
+["비", "1) дождь; 2) суф. стоимость"],
+["비극", "трагедия"],
+["비누", "мыло; ~질하다 мылиться"],
+["비다", "пустой, порожний; свободный"],
+["비뚤어지다", "искривляться"],
+["비록", "хотя"],
+["비밀", "тайна, секрет"],
+["비싸다", "дорогой"],
+["비유하다", "сопоставлять"],
+["비행기", "самолет"],
+["빌리다", "давать в долг (в аренду); занимать"],
+["빗", "гребень, расческа"],
+["빗물", "дождевая вода"],
+["빙긋빙긋", "обр. слово улыбаться"],
+["빚", "долг"],
+["빛[깔]", "цвет, окраска, расцветка"],
+["빠르다", "быстрый"],
+["빠지다", "падать, выпадать; проваливаться"],
+["빨개지다", "заливаться румянцем"],
+["빨리", "быстро"],
+["빼다", "удалять; 살을 ~ худеть"],
+["빼앗다", "отбирать, отнимать, присваивать, захватывать"],
+["빼앗기다", "страд. залог от 빼앗다"],
+["뻗다", "тянуться, простираться"],
+["뽑다", "вытаскивать, выдергивать, вырывать, выбирать"],
+["뿌리", "корень"],
+["부예지다", "посереть, побледнеть"],
+["뿜다", "извергать, испускать"],
+["뿜기다", "ф. страд. залога от 뿜다"],
+["사건", "событие, происшествие"],
+["사고", "происшествие; несчастный случай, авария"],
+["사과", "яблоко"],
+["사다", "покупать"],
+["사라지다", "исчезать, пропадать"],
+["사람", "человек"],
+["사랑", "любовь; ~하다 любить"],
+["사료", "корм, фураж"],
+["사무실", "кабинет, канцелярия, офис"],
+["사방", "четыре стороны света; вокруг, всюду, везде, повсеместно"],
+["사범", "педагогический; ~대학 педагогический институт"],
+["사상", "мысль, идея; идеология"],
+["사실", "факт; реальность, действительность"],
+["사업", "работа, дело; ~가 предприниматель, бизнесмен"],
+["사용하다", "употреблять, использовать, применять"],
+["사의", "признательность, благодарность"],
+["사이", "промежуток, интервал; отношение, взаимоотношения"],
+["사인", "подпись, роспись"],
+["사자", "лев"],
+["사장", "директор (президент) компании; ~실 кабинет директора"],
+["사전", "словарь"],
+["사정", "обстоятельства; положение дел; обстановка"],
+["사진", "фотография; ~기 фотоаппарат; ~을 찍다 фотографировать"],
+["사촌", "двоюродный (брат); двоюродная (сестра)"],
+["사회", "общество"],
+["산", "гора; ~길[-낄] горная дорога"],
+["산림", "лес (покрывающий горы)"],
+["산보[-뽀]", "прогулка; ~하다 гулять, прогуливаться, прохаживаться"],
+["산업", "промышленность"],
+["살", "1) сч. сл. для обозначения возраста; 2) мясо, мышца; ~찌다 толстеть, поправляться; ~이 빠지다 [포]худеть"],
+["살다", "жить; обитать"],
+["살랑살랑", "обр. слово дуть (о легком ветерке)"],
+["살리다", "оживлять; спасать"],
+["살림", "домашнее хозяйство; жизнь; ~집 жилой дом, квартира"],
+["살살", "обр. слово незаметно, тихо, осторожно, слегка"],
+["살해", "убийство"],
+["삶", "жизнь"],
+["삶다", "варить"],
+["삼국", "три государства"],
+["삼년", "три года"],
+["삼다", "считать, рассматривать (кого-либо чем-либо)"],
+["삼촌", "брат отца; дядя"],
+["상", "стол"],
+["상당하다", "достаточный, приличный"],
+["상대방", "другая (противная) сторона; противник, партнер"],
+["상대자", "партнер"],
+["상보[-뽀]", "скатерть"],
+["상복", "траурное одеяние"],
+["상사", "вышестоящий начальник"],
+["상승", "подъем; рост"],
+["상영", "демонстрация (фильма); ~하다 демонстрировать (фильм)"],
+["상의하다", "согласовывать; совещаться, обсуждать"],
+["상점", "магазин"],
+["상좌", "верхнее (первое) место"],
+["상징", "символ"],
+["상품", "товар"],
+["새", "1) птица; 2) новый"],
+["새기다", "высекать, выбивать"],
+["새까맣다", "черный (как смоль)"],
+["새로", "вновь, заново, снова"],
+["새롭다", "новый, свежий"],
+["색[깔]", "цвет"],
+["샘", "родник, ключ"],
+["생각", "дума, мысль; воспоминание; ~나다 вспоминаться, приходить в голову; ~하다 думать"],
+["생기다", "появляться, возникать"],
+["생물학", "биология"],
+["생산", "производство"],
+["생생히", "живо, ясно, отчетливо"],
+["생일", "день рождения"],
+["생활", "жизнь, существование; ~하다 жить, существовать"],
+["서늘하다", "прохладный; свежий"],
+["서다", "вставать, стоять"],
+["서두르다", "торопиться, спешить"],
+["서로", "вместе, взаимно"],
+["서류", "документы, бумаги"],
+["서리", "иней"],
+["서명", "подпись"],
+["서점", "книжный магазин"],
+["서쪽", "запад"],
+["서해", "западное море"],
+["석굴", "каменная пещера"],
+["석탑", "каменная пагода"],
+["섞다", "смешивать, подмешивать"],
+["섞이다", "быть смешанным (подмешанным); смешиваться"],
+["선", "линия, черта"],
+["선거", "выборы"],
+["선물", "подарок, дар; ~하다 дарить; преподносить в дар"],
+["선비", "конф. ученый"],
+["선생[님]", "учитель"],
+["선수", "спортсмен"],
+["선원", "экипаж (судна); член экипажа, моряк"],
+["설립", "основание, учреждение; ~하다 основывать, учреждать"],
+["설명", "объяснение, разъяснение, толкование; ~하다 объяснять, разъяснять, толковать"],
+["설탕", "сахарный песок"],
+["섧다", "см . 슬프다"],
+["섬", "остров"],
+["섭섭하다", "грустный; досадный"],
+["성격[-껵]", "характер"],
+["성공", "успех, достижение"],
+["성과[-꽈]", "результат, достижение, успех"],
+["성당", "христианский храм"],
+["성인", "святой (человек)"],
+["성적", "достижение, успех"],
+["성탄절", "рел. Рождество"],
+["성화", "церковная живопись; икона"],
+["세", "1) суф. налог 2) сч. слово"],
+["세계", "мир"],
+["세관", "таможня"],
+["세다", "1) сильный; 2) считать"],
+["세력", "сила, мощь"],
+["세미나", "семинар"],
+["세상", "мир, свет"],
+["세수", "умывание; ~하다 умываться"],
+["세우다", "устанавливать, ставить; возводить; учреждать, создавать"],
+["세월", "время, период; годы"],
+["세차다", "очень сильный, очень мощный"],
+["셈", "[под]счет"],
+["소", "вол, корова"],
+["소개", "знакомство; ~하다 представлять(ся), знакомить(ся)"],
+["소금", "соль"],
+["소나기", "ливень, проливной дождь"],
+["소나무", "сосна"],
+["소년", "подросток; молодежь"],
+["소리", "1) звук 2) голос; ~치다 кричать"],
+["소망", "давнее желание, давняя мечта; чаяние"],
+["소문", "слухи, молва; ~나다 распространяться (о слухах)"],
+["소설", "прозаическое произведение; роман; ~책 художеств. книга"],
+["소원", "желание"],
+["소중하다", "ценный, дорогой"],
+["소포", "посылка"],
+["소홀히", "невнимательно, пренебрежительно"],
+["속", "внутренняя часть чего-либо"],
+["속다", "обмануться, обознаться"],
+["속도", "скорость, темпы"],
+["속이다", "обмануть (кого-либо)"],
+["손", "рука (кисть); ~가락 палец (на руке)"],
+["손님", "гость"],
+["손뼉", "ладонь; ~을 치다 хлопать в ладоши, аплодировать"],
+["손자", "внук"],
+["솔개", "коршун"],
+["쇠", "железо, металл"],
+["쇠고기", "говядина"],
+["쇼핑", "шоппинг, покупки"],
+["수", "число, количество; ~많다 многочисленный"],
+["수고하다", "трудиться"],
+["수도", "1) водопровод; ~관 водопроводная труба; 2) столица"],
+["수돗물", "водопроводная вода"],
+["수리", "ремонт; ~하다 ремонтировать, исправлять, чинить"],
+["수수께끼", "загадка, головоломка"],
+["수술", "операция"],
+["수업", "урок"],
+["수영", "плавание; ~장 бассейн"],
+["수입", "1) импорт; 2) доход"],
+["수저", "ложка и палочки для еды"],
+["수준", "уровень"],
+["수첩", "записная книжка, блокнот"],
+["수출", "вывоз, экспорт; экспортировать"],
+["수평선", "горизонт"],
+["수학", "1) математика; 2) обучение, учеба; ~여행 учебная экскурсия"],
+["수행", "осуществление, выполнение; ~하다 осуществлять, выполнять"],
+["숙이다", "наклонить, опустить, понурить (голову)"],
+["숙제", "домашнее задание; ~를 보다 проверять домашнее задание"],
+["순간", "момент, мгновение"],
+["순종하다", "повиноваться, подчиняться"],
+["술", "вино; водка"],
+["술상", "стол, уставленный бутылками с водкой и закусками"],
+["숨", "дыхание; ~을 거두다 испустить последний дух, умереть"],
+["숨기다", "прятать, скрывать"],
+["숨다", "прятаться, скрываться"],
+["숫자", "число"],
+["숲", "лес, чаща"],
+["쉬다", "1) отдыхать; 2) дышать"],
+["쉽다", "легкий; простой"],
+["슬프다", "см. 구슬프다"],
+["습득", "овладение, освоение; ~하다 овладевать, усваивать"],
+["승리", "победа; ~하다 победить, одержать победу"],
+["승용차", "легковой автомобиль"],
+["시", "время; час"],
+["시각", "момент; время"],
+["시간", "время; час; ~표 расписание"],
+["시계", "часы"],
+["시골", "провинция, периферия"],
+["시기", "время, период"],
+["시끄럽다", "шумный, сутолочный"],
+["스님", "1) наставник; 2) монах"],
+["스승", "учитель, наставник"],
+["스케이트", "коньки; ~장 каток"],
+["스키", "лыжи"],
+["시내", "центр города"],
+["시도", "намерение, попытка; ~하다 пытаться, намереваться"],
+["시선", "взгляд"],
+["시원하다", "свежий, прохладный"],
+["시인", "поэт"],
+["시작", "начало; ~하다 начинать(ся)"],
+["시장", "1) базар, рынок 2) мэр"],
+["시장하다", "быть голодным, проголодаться"],
+["시절", "период жизни; 어린 ~ детство"],
+["시청", "городская управа, мэрия"],
+["시키다", "заставлять (позволять) делать что-л.; велеть; заказывать"],
+["시합", "состязание, соревнование"],
+["시험", "экзамен; ~하다 экзаменовать, проверять, испытывать"],
+["식구", "член семьи; едок"],
+["식당", "столовая"],
+["식민지", "колония"],
+["식사", "еда, пища; ~하다 принимать пищу; ~를 들다 питаться"],
+["신", "преф. новый"],
+["신고", "заявление, декларация; ~하다 заявлять, декларировать"],
+["신다", "надевать (на ноги)"],
+["신문", "газета"],
+["신발", "обувь"],
+["신청", "заявление, заявка; ~하다 просить, заявлять"],
+["신호", "сигнал; ~등 светофор"],
+["실", "суф. комната, помещение"],
+["실력", "возможности, способности"],
+["실망", "отчаяние; ~하다 терять надежду, отчаиваться"],
+["실수", "ошибка, оплошность"],
+["실업자", "безработный"],
+["실천", "практика; применение; действительность"],
+["실현", "реализация, осуществление; ~하다 реализовывать, осуществлять, воплощать в жизнь"],
+["심다", "сажать, сеять"],
+["심술궂다", "зловредный"],
+["심지어", "даже"],
+["심하다", "глубокий; сильный; резкий"],
+["싱숭생숭하다", "тревожный"],
+["싱싱하다", "свежий, живой"],
+["싸우나", "сауна"],
+["싸우다", "бороться, сражаться; спорить, драться"],
+["쌀쌀하다", "холодный"],
+["쌓다", "копить, накапливать"],
+["썩다", "гнить, портиться"],
+["썰다", "мелко резать, нарезать"],
+["쏟다", "выливать, высыпать"],
+["쏟아지다", "лить (о дожде)"],
+["쏠리다", "устремляться, увлекаться"],
+["쓰다", "1) писать 2) надевать (шапку, очки) 3) использовать, расходовать 4) горький"],
+["쓰레기", "мусор"],
+["쓰이다", "ф. страд залога от 쓰다"],
+["씌다", "см. 쓰이다"],
+["씌우다", "ф. побуд. залога от 쓰다"],
+["씩씩하다", "бодрый, энергичный"],
+["씻다", "мыть, стирать"],
+["아가씨", "девушка"],
+["아기", "малютка, малыш"],
+["아까", "недавно, только что"],
+["아내", "жена"],
+["아니", "не, нет"],
+["아니다", "не, нет"],
+["아득하다", "дальний, далекий; давний; туманный"],
+["아들", "сын"],
+["아래", "нижняя часть, низ"],
+["아랫사람", "младший; нижестоящий"],
+["아름답다", "красивый, прекрасный"],
+["아마", "вероятно, может быть"],
+["아무", "кто-то; никто"],
+["아무리", "как бы ни, сколько бы ни"],
+["아버님", "вежл. отец"],
+["아버지", "отец"],
+["아예", "ни в коем случае"],
+["아시아", "Азия"],
+["아이", "ребенок"],
+["아이구", "ай!, ой"],
+["아이스크림", "мороженое"],
+["아저씨", "дядя, дядюшка"],
+["아주", "очень"],
+["아주머니", "тетя, тетушка"],
+["아직", "еще не"],
+["아침", "утро; ~식사 завтрак"],
+["아파트", "квартира; жилой дом"],
+["아프다", "прил. болеть"],
+["아픔", "боль"],
+["악취", "дурной запах, вонь"],
+["악화", "ухудшение; ~되다 ухудшаться"],
+["안", "внутренняя часть; изнанка"],
+["안개", "туман"],
+["안경", "очки"],
+["안기다", "быть в объятиях"],
+["안내", "сопровождение (гостей); ~원 сопровождающий, проводник, гид; ~하다 сопровождать; знакомить"],
+["안녕하다", "спокойный, благополучный"],
+["안다", "обнимать"],
+["안정", "устойчивость; стабильность"],
+["앉다", "сидеть"],
+["앉히다", "усаживать"],
+["알다", "знать; уметь; думать"],
+["알리다", "давать знать, ставить в известность; давать понять"],
+["앞", "передняя часть, перед"],
+["앞두고", "перед [тем, как], накануне"],
+["앞서다", "обгонять, перегонять"],
+["앞으로", "вперед"],
+["애", "ребенок"],
+["애원하다", "молить, умолять"],
+["애정", "любовь; чувство любви"],
+["야단", "шум, гам; ~치다 шуметь"],
+["야채", "овощи"],
+["약", "1) лекарство 2) примерно"],
+["약간", "немного, несколько"],
+["약속", "обещание; ~하다 обещать"],
+["얇다", "тонкий"],
+["양", "количество"],
+["양보", "уступка; ~하다 уступать, идти на уступки"],
+["양복", "европейская одежда, костюм"],
+["양심", "совесть"],
+["얕다", "мелкий, неглубокий"],
+["어긋나다", "не совпадать, противоречить, идти вразрез"],
+["어기다", "нарушать"],
+["어느", "какой, который"],
+["어두움", "темнота"],
+["어둡다", "темный"],
+["어디", "где, куда"],
+["어떤", "какой; какой-то"],
+["어떻게", "как; каким образом"],
+["어렵다", "трудный, тяжелый"],
+["어른", "взрослый"],
+["어리다", "1) молодой, маленький; 2) стоять перед глазами"],
+["어머니", "мать"],
+["어부", "рыбак"],
+["어서", "1) скорее, быстро 2) пожалуйста"],
+["어울리다", "сливаться в одно целое, гармонировать"],
+["어이", "сокр. от. 어이구"],
+["어이구", "см. 아이구"],
+["어제", "вчера"],
+// ["어지럽다", "грязный"],
+["어질다", "добрый и мудрый"],
+["어째서", "почему"],
+["어쩔 수 없이", "поневоле, вынужденно"],
+["얘기", "сокр. от 이야기"],
+["얘", "сокр. от 이 아이"],
+["어휘", "лексика"],
+["언니", "старшая сестра (для женщин)"],
+["언어", "язык, речь; ~학 языкознание, лингвистика"],
+["언제", "когда"],
+["언제나", "всегда, в любое время"],
+["언젠가", "когда-то; когда-нибудь"],
+["얻다", "получать, приобретать; доставать; добиваться"],
+["얼굴", "лицо"],
+["얼다", "мерзнуть, замерзать"],
+["얼마", "1) сколько 2) немного"],
+["얼음", "лёд"],
+["엄격하다", "строгий, серьёзный"],
+["엄마", "мама, мамочка"],
+["엄숙하다", "строгий"],
+["업다", "носить на спине"],
+["없다", "не быть, не иметься"],
+["없어지다", "исчезать"],
+["없이", "без"],
+["엎지르다", "опрокидывать, перевертывать"],
+["에어컨", "кондиционер"],
+["엔지니어", "инженер"],
+["엔진", "двигатель"],
+["엘리베이터", "лифт"],
+["여기", "здесь, тут, в этом месте"],
+["여러", "много, несколько"],
+["여론", "общественное мнение"],
+["여름", "лето"],
+["여느", "обычный, обыденный"],
+["여닫다", "открывать и закрывать; то открывать, то закрывать"],
+["여성", "женский пол; женщина"],
+["여우", "лиса"],
+["여의다", "потерять (родителей)"],
+["여자", "женщина"],
+["여탕", "женское отделение (в бане)"],
+["여행", "путешествие, поездка; ~사 бюро путешествий"],
+["역", "станция, вокзал"],
+["역사", "история"],
+["역시", "тоже, также"],
+["역할", "роль"],
+["연극", "спектакль, представление; драма"],
+["연구", "изучение, исследование; ~생 аспирант; ~하다 изучать, исследовать"],
+["연기", "1) отсрочка, продление срока; 2) дым; 3) театр. исполнение"],
+["연락", "связь, контакт; ~하다 связывать(ся), соединять(ся)"],
+["연습", "упражнение, тренировка, репетиция; ~하다 упражняться, тренироваться, репетировать"],
+["연필", "карандаш"],
+["연해주", "Приморский край"],
+["열다", "открывать, отворять"],
+["열리다", "ф. страд залога от 열다"],
+["열심히[-씸-]", "усердно, прилежно"],
+["열중[-쭝]하다", "увлекаться, отдаваться чему-либо"],
+["염려", "тревога, беспокойство"],
+["염원", "заветное желание"],
+["영어", "английский язык"],
+["영원히", "вечно"],
+["영화", "кинофильм, кинокартина"],
+["옆", "боковая сторона, бок; сбоку"],
+["옆집", "соседний дом"],
+["예", "да"],
+["예보", "прогноз"],
+["예쁘다", "милый, симпатичный"],
+["예술", "искусство"],
+["예의", "правила поведения; этикет"],
+["예절", "см. 예의"],
+["예정", "предположение"],
+["옛", "древний, старый; ~날 далекое прошлое, древние времена; ~말 архаизм; ~이야기 сказка"],
+["오가다", "ходить туда-сюда, слоняться, бродить"],
+["오늘", "сегодня"],
+["오다", "прибывать, приходить"],
+["오래", "долго; ~되다 давний, старый, древний; ~간만에 после долгой разлуки; наконец-то"],
+["오르다", "подниматься"],
+["오른", "правый"],
+["오빠", "старший брат (для женщин)"],
+["오손도손", "(오순도순) дружно и мирно"],
+["오염", "загрязнение; ~하다 быть загрязненным; быть зараженным"],
+["오전", "время с утра до полудня"],
+["오직", "только, лишь"],
+["오징어", "кальмар; каракатица"],
+["오토바이", "мотоцикл"],
+["오후", "после полудня"],
+["온", "весь, целый"],
+["온도", "температура"],
+["온돌", "пол с подогревом"],
+["온종일", "весь день"],
+["온탕", "горячая ванна"],
+["온화하다", "добрый, мягкий, кроткий"],
+["올바로", "правильно"],
+["올해", "этот год"],
+["옮기다", "переводить, перемещать, переносить"],
+["옮다", "переезжать, перебираться"],
+["옳다", "правильный, верный"],
+["옷", "одежда, платье; ~감 отрез материи; материал; ~걸이 вешалка (для одежды); ~장 платяной шкаф"],
+["왜", "почему"],
+["완공하다", "завершать (строительные) работы"],
+["완벽하다", "совершенный, идеальный, безупречный"],
+["완전하다", "целый, полный, законченный; чистый; совершенный"],
+["완전히", "полностью, совершенно"],
+["완제품", "готовое изделие, фабрикат"],
+["왕릉", "королевская гробница"],
+["외계", "внешний мир"],
+["외국", "иностранное государство; ~어 иностранный язык; ~인 иностранец"],
+["외로움", "одиночество"],
+["외롭다", "одинокий"],
+["외우다", "заучивать, запоминать"],
+["외출하다", "выходить, отлучаться"],
+["외치다", "кричать"],
+["외투", "пальто"],
+["요구", "требование, просьба; ~하다 требовать, просить"],
+["요금", "плата"],
+["요리", "кухня; блюда"],
+["요즈음", "недавно, на днях"],
+["요청", "просьба, требование"],
+["욕심", "жадность, алчность, корыстолюбие; ~쟁이 жадина, скряга"],
+["용감하다", "отважный, доблестный"],
+["우러러", "с уважением, с почтением"],
+["우뢰", "гром"],
+["우르릉", "обр. слово подражание грохоту грома, взрыва"],
+["우리", "1) мы; 2) клетка"],
+["우물", "колодец; родник"],
+["우산", "зонт"],
+["우선", "прежде всего"],
+["우수하다", "превосходный, лучший; совершенный"],
+["우시장", "скотный рынок"],
+["우연하다", "случайный"],
+["우주", "космос; ~선 космический корабль; ~여행 путешествие в космос"],
+["우체국", "почта"],
+["우체통", "почтовый ящик"],
+["우표", "почтовая марка"],
+["운동", "движение; ~장 спортивная площадка"],
+["운영하다", "управлять (предприятием)"],
+["운전", "вождение, управление; ~하다 водить машину, управлять"],
+["울다", "плакать"],
+["울리다", "звучать, раздаваться"],
+["울부짖다", "громко плакать, рыдать"],
+["울음", "плач"],
+["웃다", "смеяться; улыбаться"],
+["웃어른", "старший"],
+["웃음", "смех"],
+["원수", "недруг, враг"],
+["원자재", "сырьё"],
+["월요일", "понедельник"],
+["위", "1) желудок; 2) на, над"],
+["위성", "спутник"],
+["위치", "расположение, позиция; ~하다 находиться, располагаться"],
+["위하다", "служить (кому-либо), заботиться; любить"],
+["위협", "угроза; ~하다 угрожать"],
+["웬", "какой, какой-то"],
+["유감스럽다", "достойный сожаления"],
+["유교", "конфуцианство"],
+["유명하다", "известный, знаменитый"],
+["유물", "наследие, реликвии"],
+["유산", "наследие, наследство"],
+["유용하다", "полезный, пригодный; применимый"],
+["유익하다", "выгодный, полезный"],
+["유치원", "детский сад"],
+["유학", "обучение (учеба) за границей; ~생 студент, обучающийся за границей; ~하다 учиться за границей"],
+["은빛[-삗]", "серебристый цвет"],
+["은사", "вежл. учитель"],
+["은행", "банк"],
+["은혜", "доброе дело; благодеяние"],
+["읊다", "декламировать, читать"],
+["음료수", "напиток"],
+["음식", "еда, пища"],
+["음악", "музыка"],
+["의견", "точка зрения, мнение"],
+["의리", "чувство (сознание) долга; долг; справедливость"],
+["의무", "долг, обязанность; ~교육 обязательное образование"],
+["의문", "вопрос"],
+["의미", "значение, смысл"],
+["의사", "врач, доктор"],
+["의의", "значение"],
+["의지", "воля, стремление"],
+["이", "1) этот; 2) зуб"],
+["이것", "это; он, она, оно"],
+["이기다", "победить, одержать победу"],
+["이까짓", "такой незначительный (пустяковый)"],
+["이듬해", "следующий год"],
+["이러하다", "такой, подобный"],
+["이루다", "создавать, образовать"],
+["이룩하다", "осуществлять; достигать, добиваться"],
+["이름", "имя; ~나다 известный"],
+["이리", "1) сюда 2) таким образом"],
+["이리하다", "делать так"],
+["이만", "до такой степени; на этом"],
+["이미", "уже"],
+["이바지하다", "делать вклад"],
+["이발소", "парикмахерская"],
+["이별", "разлука, расставание; ~하다 расставаться"],
+["이사", "переселение, переезд; ~가다 переселяться"],
+["이상하다", "странный, необычный"],
+["이야기", "рассказ; ~하다 говорить, рассказывать, беседовать; ~를 나누다 беседовать"],
+["이용하다", "использовать"],
+["이웃", "сосед"],
+["이익", "польза"],
+["이제", "сейчас, теперь"],
+["이태리", "Италия"],
+["이틀", "второе число; два дня"],
+["이해", "понимание; ~하다 понимать"],
+["이행", "выполнение, осуществление"],
+["인", "1) суф. человек; 2) добродетель"],
+["인격자[-껵-]", "достойный (положительный) человек"],
+["인구", "население"],
+["인사", "приветствие"],
+["인삼", "женьшень"],
+["인상", "повышение (цены)"],
+["인생", "(человеческая) жизнь"],
+["인식", "понимание, осознание; ~하다 понимать, осознавать"],
+["인자하다", "гуманный, милосердный"],
+["인척", "родственник, свойственник"],
+["인형", "кукла, марионетка"],
+["일", "дело, работа, занятие; ~하다 работать, трудиться"],
+["일기", "погода"],
+["일면", "одна сторона"],
+["일본", "Япония; ~사람 японец"],
+["일생", "вся жизнь"],
+["일어나다", "1) появляться, возникать 2) вставать"],
+["일요일", "воскресенье"],
+["일으키다", "поднимать; вызывать; возбуждать"],
+["일제", "японский империализм"],
+["일주일[-쭈-]", "одна неделя"],
+["일찍", "1) рано 2) раньше, давно"],
+["일평생", "см. 일생"],
+["일행", "сопровождающие лица"],
+["읽다", "читать"],
+["잃다", "терять, лишаться (чего-л.)"],
+["입다", "надевать, одеваться"],
+["입원", "госпитализация; ~비 плата за лечение; ~하다 ложиться в больницу, госпитализироваться"],
+["잇다", "соединять, связывать"],
+["있다", "быть, находиться"],
+["잊다", "забывать"],
+["자", "ну!"],
+["자기", "сам; свой"],
+["자꾸", "всё время, то и дело"],
+["자네", "ты, твой"],
+["자다", "спать; ночевать"],
+["자동차", "автомобиль"],
+["자라다", "расти"],
+["자랑하다", "гордиться"],
+["자르다", "разрезать, распиливать"],
+["자리", "место; ~를 잡다 занимать место, находиться, располагаться"],
+["자명종", "будильник"],
+["자식", "сын и дочь; дети"],
+["자신", "1) сам; себя 2) вера в себя; ~감 уверенность в себе; ~이 있다 быть уверенным в себе"],
+["자연", "природа"],
+["자원", "ресурсы"],
+["자재", "материал"],
+["자전거", "велосипед"],
+["자주", "часто"],
+["자유", "свобода; ~롭다 свободный"],
+["작다", "маленький"],
+["작성", "составление"],
+["작정", "намерение, задумка"],
+["잔", "рюмка; бокал"],
+["잔소리", "ворчание, брюзжание"],
+["잔치", "пир"],
+["잘", "хорошо"],
+["잘다", "мелкий"],
+["잘리다", "быть отрезанным (отсечённым, отрубленным)"],
+["잠", "сон; ~을 자다 спать; ~이 들다 заснуть; ~을 깨다 проснуться"],
+["잠그다", "запирать, закрывать"],
+["잠기다", "быть закрытым"],
+["잠시", "недолго, немного"],
+["잠자코", "молча, безмолвно"],
+["잡다", "держать; ловить"],
+["잡수시다", "вежл. кушать"],
+["잡지", "журнал"],
+["잡히다", "быть пойманным"],
+["장", "1) сч. сл. лист бумаги; 2) глава, начальник (учреждения)"],
+["장관", "министр"],
+["장군", "генерал"],
+["장난", "шалость, баловство, проказы; ~감 игрушка"],
+["장래", "будущее, перспективы"],
+["장례식", "похороны"],
+["장마철", "сезон дождей"],
+["장미꽃", "роза"],
+["장사", "торговля; ~하다 торговать"],
+["장소", "место"],
+["장애", "препятствие, помеха"],
+["장하군", "молодец!"],
+["장학금", "стипендия"],
+["재능", "способности, талант"],
+["재다", "измерять, мерить"],
+["재미", "интерес; ~있다 интересный; ~없다 неинтересный"],
+["재배", "возделывание, выращивание; ~하다 возделывать, выращивать"],
+["재우다", "укладывать спать"],
+["재정", "финансы; ~적 финансовый"],
+["재주", "дарование, талант"],
+["재촉하다", "требовать; побуждать, подгонять, поторопливать"],
+["재판", "суд"],
+["저", "1) то; 2) я (уничиж.)"],
+["저것", "то; он, она, оно"],
+["저기", "то место; там"],
+["저녁", "вечер; ~식사 ужин"],
+["저축하다", "копить, делать сбережения"],
+["저희", "мы (уничиж.)"],
+["적", "противник, неприятель, враг"],
+["적다", "небольшой, маленький"],
+["적당하다", "соответствующий, подходящий, [при]годный"],
+["적어도", "по меньшей мере"],
+["전", "перед, до; до этого"],
+["전기", "электричество"],
+["전나무", "пихта"],
+["전등", "электрическая лампа"],
+["전력", "электроэнергия"],
+["전망대", "видовая площадка"],
+["전문가", "специалист"],
+["전보", "телеграмма"],
+["전세계", "весь мир"],
+["전쟁", "война"],
+["전차", "трамвай"],
+["전하다", "передавать"],
+["전혀", "перед отриц. совсем, совершенно, полностью"],
+["전파하다", "распространять"],
+["전화", "телефон; ~번호 номер телефона; ~를 걸다 звонить по телефону; ~가 왔습니다 Вас к телефону; ~하다 звонить по телефону"],
+["절", "буддийский храм (монастырь)"],
+["절대적[때]", "абсолютный"],
+["절약", "экономия; ~하다 экономить"],
+["젊다", "молодой"],
+["젊어보이다", "выглядеть молодым"],
+["젊은이", "молодой человек"],
+["젓가락", "палочки для еды"],
+["젖", "грудь (женская); молоко"],
+["젖다", "намокать, становиться влажным"],
+["제", "я; мой, свой; ~시간에 своевременно"],
+["점", "1) точка; 2) пятно; 3) отметка"],
+["점수", "отметка, оценка, балл"],
+["점심", "обед"],
+["점점", "постепенно, мало-помалу"],
+["제대로", "как нужно, как следует"],
+["제도", "строй, режим, система"],
+["제발", "пожалуйста (при просьбе)"],
+["제법", "довольно, достаточно"],
+["제일", "1) первый; 2) самый"],
+["제자", "ученик"],
+["제철", "1) производство железа; 2) соотве́тствующий сезо́н, подходящее время, подходящая пора"],
+["제출", "предъявление, представление, выдвижение; ~하다 предъявлять, представлять, выдвигать"],
+["조각하다", "ваять, лепить, вырезать"],
+["조국", "родина, отечество"],
+["조금", "немного, мало"],
+["조명", "освещение"],
+["조모", "бабушка"],
+["조사", "расследование"],
+["조선", "Корея"],
+["조심하다", "быть осторожным"],
+["조용하다", "тихий, спокойный"],
+["조카", "племянник, племянница"],
+["존경", "уважение; ~하다 уважать; ~받다 пользоваться уважением"],
+["졸다", "дремать"],
+["졸업하다", "оканчивать (школу)"],
+["좀", "немного"],
+["좁다", "узкий, тесный"],
+["종류", "род, вид; сорт, порода"],
+["종합", "универсальный; ~대학 университет; ~진찰 комплексное медицинское обследование"],
+["좋다", "хороший, красивый"],
+["좋아하다", "любить, нравиться"],
+["좌상", "статуя, изображающая сидящего человека"],
+["죄", "преступление, проступок"],
+["주", "1) см. 주일 2) штат; область, край"],
+["주무시다", "вежл. спать"],
+["주소", "адрес, местожительство"],
+["주의", "внимание; ~ 깊다 внимательный; ~ 하다 обращать внимание"],
+["주재", "пребывание; ~하다 пребывать, находиться; 한국~ в Корее"],
+["주룩주룩", "беспрестанно"],
+["주먹", "кулак"],
+["주년", "годовщина"],
+["주인", "владелец, хозяин"],
+["주전자", "чайник, самовар"],
+["주말", "конец недели; выходные"],
+["주일", "неделя"],
+["주머니", "мешок; кошелёк; сума"],
+["주장하다", "настаивать, требовать; утверждать, отстаивать"],
+["주창", "инициатива; ~하에 по инициативе"],
+["주차", "парковка автомобиля; ~장 автомобильная стоянка, гараж"],
+["죽다", "умирать; погибать"],
+["죽음", "смерть"],
+["준비", "подготовка"],
+["줄", "1) верёвка, шнур 2) сл. имя"],
+["중", "середина; среди"],
+["중국", "Китай; ~사람 китаец; ~어 китайский язык"],
+["중매인", "сват, сваха"],
+["중심", "середина; центр; ~가 центральная улица; ~지 центр"],
+["중앙", "центр"],
+["중요하다", "важный, серьезный"],
+["중용", "умеренность; золотая середина"],
+["쥐", "мышь"],
+["쥐다", "брать (в руку), держать"],
+["증가하다", "увеличиваться, расти, возрастать; повышаться"],
+["증대하다", "увеличиваться, расти"],
+["즐겁다", "радостный, веселый"],
+["즐기다", "любить, увлекаться; наслаждаться, радоваться"],
+["지갑", "бумажник, кошелёк"],
+["지구", "земной шар; Земля"],
+["지극히", "весьма, крайне"],
+["지금", "теперь, сейчас"],
+["지나다", "проходить, миновать"],
+["지나치다", "быть чрезмерным (излишним); превышать"],
+["지내다", "проводить время; жить"],
+["지다", "1) падать, опадать; 2) заходить (о солнце, луне) 3) проигрывать, терпеть поражение"],
+["지대", "зона, район, пояс"],
+["지도자", "руководитель; инструктор"],
+["지리", "география"],
+["지방", "местность, район, область"],
+["지식", "знания, образованность"],
+["지우다", "вытирать, стирать"],
+["지원", "поддержка, помощь"],
+["지적하다", "указывать"],
+["지정하다", "назначать; определять"],
+["지키다", "охранять, защищать; сохранять; соблюдать, поддерживать"],
+["지하", "подземный; ~철 метро"],
+["직업", "занятие, профессия; работа"],
+["직원", "служащий, сотрудник; личный состав, персонал; коллектив"],
+["직장", "место работы; работа"],
+["진갑", "61-я годовщина со дня рождения"],
+["진땀", "обильный пот"],
+["진열하다", "выставлять (на выставке); раскладывать (товары), экспонировать"],
+["진짜", "подлинный, настоящий"],
+["진찰", "медицинский осмотр, освидетельствование"],
+["질", "качество"],
+["질량", "масса; объём"],
+["질문", "вопрос; ~하다 спрашивать"],
+["질서", "порядок"],
+["질책", "порицание, упрек, выговор"],
+["짐", "груз, ноша, багаж"],
+["짐승", "звери"],
+["집", "дом"],
+["집다", "брать (пальцами, палочками для еды)"],
+["집중하다", "сосредоточиваться, концентрироваться"],
+["짓다", "делать, создавать; готовить; строить"],
+["짖다", "лаять; каркать; трещать"],
+["짙다", "густой"],
+["짜다", "1) ткать, вязать; 2) соленый"],
+["짧다", "короткий"],
+["쩔쩔매다", "растеряться; не знать, куда деваться (от страха и т.п.)"],
+["쫓기다", "1) быть выгнанным (изгнанным); 2) быть преследуемым"],
+["쫓다", "выгонять, прогонять"],
+["쪽", "сторона, направление"],
+["찌그러지다", "помяться, смяться"],
+["찌다", "см. 살 찌다"],
+["찍다", "см. 사진 찍다"],
+["찢다", "рвать, разрывать"],
+["차", "1) чай 2) автомобиль"],
+["차근차근", "обр. слово скрупулезно"],
+["차다", "быть полным (наполненным)"],
+["차라리", "лучше [бы]"],
+["차리다", "готовить; устраивать; наряжать; накрывать"],
+["차이", "различие, разница"],
+["차츰", "постепенно, мало-помалу"],
+["착하다", "добрый"],
+["찬란하다", "яркий, ослепительный"],
+["참", "действительно, в самом деле"],
+["참가하다", "принимать участие"],
+["참관", "осмотр, посещение"],
+["참다", "терпеть, переносить"],
+["참답다", "истинный, настоящий"],
+["참석", "присутствие, участие"],
+["창", "см. 창문"],
+["창고", "склад"],
+["창문", "окно"],
+["찾다", "искать, отыскивать"],
+["찾아가다", "посещать"],
+["채", "при отриц. еще не, не совсем"],
+["채다", "понимать, догадываться"],
+["채우다", "наполнять, заполнять"],
+["책", "книга; ~방 книжный магазин; ~상 письменный стол; ~장 книжный шкаф"],
+["챙기다", "собирать, упаковывать"],
+["처녀", "девушка"],
+["처럼", "словно, будто"],
+["처음", "начало; ~에 вначале"],
+["천", "тысяча; ~년 тысяча лет; ~리 тысяча ли; ~만 10 миллионов"],
+["천천히", "медленно"],
+["철", "железо, металл"],
+["첨가하다", "дополнять, добавлять"],
+["첫[째]", "первый"],
+["청", "преф. зеленый; молодой"],
+["청년", "молодежь"],
+["청소", "чистка, уборка"],
+["청혼하다", "делать предложение (при вступлении в брак)"],
+["체결하다", "заключать (договор)"],
+["체육", "спорт; ~대회 спартакиада"],
+["쳐다보다", "уставиться (на что-л.)"],
+["초대하다", "приглашать (в гости)"],
+["초라하다", "1) неказистый, серый 2) неважный, незначительный"],
+["초록잎", "зеленый лист"],
+["초인종", "входной звонок"],
+["초청", "приглашение"],
+["총", "винтовка, ружьё"],
+["최", "преф. самый, наи..."],
+["최고", "самый высокий"],
+["최근", "1) в последнее время; 2) последний; ближайший"],
+["추억", "воспоминание"],
+["추위", "холод; мороз"],
+["추진하다", "толкать вперед, двигать, форсировать, продвигать"],
+["축구", "футбол"],
+["축제", "фестиваль"],
+["축하", "поздравление"],
+["출국", "выезд из страны"],
+["출근", "выход на работу"],
+["출발", "отправление, отъезд"],
+["출장", "командировка"],
+["출판하다", "издавать, выпускать"],
+["춤", "танец, пляска; ~추다 танцевать, плясать"],
+["춥다", "холодный"],
+["충고", "совет; ~하다 советовать"],
+["충분히", "достаточно, полно"],
+["취미", "интерес, хобби"],
+["취직하다", "поступать на работу"],
+["취하다", "[o]пьянеть"],
+["측", "сторона"],
+["치과", "стоматологическое отделение; ~의사 зубной врач"],
+["치다", "бить, стучать; играть"],
+["친", "преф. родной"],
+["친구", "друг"],
+["친절히", "любезно, радушно"],
+["친척", "родственники, родня"],
+["침", "слюна, слюни"],
+["침대", "постель, кровать"],
+["침략", "агрессия; ~하다 нападать"],
+["칭찬하다", "хвалить"],
+["카메라", "см. 사진기"],
+["칼", "нож"],
+["캄캄하다", "очень темный"],
+["커피", "кофе"],
+["컴퓨터", "компьютер"],
+["케이크", "пирожное, торт"],
+["켜다", "включать"],
+["코", "нос"],
+["코끼리", "слон"],
+["콩", "соевые бобы"],
+["콸콸하다", "шуметь, бурлить"],
+["쾌활하다", "жизнерадостный"],
+["크다", "1) большой 2) расти"],
+["큰길[-낄]", "шоссе, тракт; проспект"],
+["큰소리로", "громко"],
+["키", "рост, высота"],
+["키우다", "растить, выращивать"],
+["타다", "1) садиться (на поезд, лошадь); кататься (на коньках); 2) растворять, разводить (в воде) 3) гореть, полыхать"],
+["타워", "башня"],
+["타이르다", "убеждать, уговаривать"],
+["타향", "чужбина"],
+["탁구", "настольный теннис"],
+["탄압", "подавление, репрессии"],
+["탐험대", "экспедиция"],
+["탑", "башня, обелиск; пагода"],
+["탕물", "горячая вода"],
+["태권도", "тхэквондо"],
+["태양", "Солнце"],
+["태어나다", "появляться на свет, родиться"],
+["태우다", "ф. побуд залога от 타다"],
+["태풍", "тайфун"],
+["택시", "такси"],
+["터", "место"],
+["털", "шерсть, мех"],
+["텔레비전", "телевизор"],
+["토끼", "заяц, кролик"],
+["토요일", "суббота"],
+["토의", "обсуждение"],
+["통신", "передача сообщения; связь"],
+["통일", "объединение"],
+["통하다", "проходить через что-л."],
+["퇴근하다", "уходить с работы"],
+["퇴원하다", "выписываться (выходить) из больницы"],
+["투표", "голосование"],
+["트렁크", "чемодан"],
+["특별시", "город центрального подчинения"],
+["특별하다", "специальный, особый"],
+["특산물", "местная продукция"],
+["특히", "особенно, особо"],
+["튼튼하다", "крепкий, прочный"],
+["틀다", "крутить, закручивать"],
+["틀리다", "не совпадать, несоответствовать; быть ошибочным"],
+["틀림없이", "несомненно"],
+["팀", "команда"],
+["파괴하다", "разрушать, ломать"],
+["파릇파릇", "обр. слово в зеленоватых (синеватых) пятнах"],
+["파리", "муха"],
+["파손하다", "наносить повреждение"],
+["파업", "забастовка"],
+["파티", "вечеринка"],
+["판매하다", "продавать, сбывать"],
+["팔", "рука (от кисти до плеча)"],
+["팔꿈치", "локоть"],
+["팔다", "продавать"],
+["팔리다", "быть проданным"],
+["퍼지다", "раздаваться вширь; расширяться, распространяться"],
+["펑펑", "обр. слово хлопьями"],
+["페이지", "страница"],
+["펴다", "расстилать; развёртывать; открывать"],
+["편안히", "спокойно, благополучно"],
+["편지", "письмо"],
+["편집하다", "редактировать"],
+["편하다", "спокойный, благополучный"],
+["평방", "квадрат"],
+["퍽", "очень, значительно"],
+["평화", "мир"],
+["포기하다", "отказываться"],
+["포도주", "виноградное вино"],
+["포수", "охотник"],
+["포장", "1) упаковка; 2) мощение, покрытие (дороги)"],
+["표시하다", "выражать; выявлять"],
+["표정", "выражение лица"],
+["표현하다", "выражать, проявлять"],
+["푸르다", "зеленый; синий; голубой"],
+["푹", "достаточно, вдоволь"],
+["푸짐하다", "обильный"],
+["풀", "трава; ~씨 семена травы"],
+["풀다", "развязывать, распутывать; решать, разгадывать"],
+["풀리다", "ф. страд залога от 풀다"],
+["품", "1) товар, предмет 2) грудь"],
+["풍경", "вид, пейзаж"],
+["풍부하다", "богатый"],
+["풍속", "обычаи, нравы"],
+["풍습", "обычаи, привычки"],
+["풍자", "сатира"],
+["프로그램", "программа"],
+["피곤하다", "прил. уставать"],
+["피로하다", "усталый, утомлённый"],
+["피아노", "пианино; ~를 치다 играть на пианино"],
+["피우다", "1) цвести; 2) курить"],
+["필요하다", "нужный, необходимый"],
+["하나", "один"],
+["하늘", "небо, небеса"],
+["하루", "день и ночь; сутки; ~종일 целый день"],
+["학교", "школа"],
+["학기", "учебный семестр"],
+["학문", "наука"],
+["학부장", "декан"],
+["학비", "плата за учебу"],
+["학생", "школьник"],
+["학습성적", "школьные оценки"],
+["학자", "ученый"],
+["한국", "Корея; ~사람 кореец; ~어 корейский язык; ~학 корееведение"],
+["한글", "корейская письменность"],
+["한꺼번에", "сразу, за один раз"],
+["한달", "один месяц"],
+["한동안", "некоторое время"],
+["한복판", "самый центр"],
+["한식", "корейская кухня"],
+["한자", "иероглиф"],
+["한적하다", "тихий и спокойный"],
+["한참", "некоторое время"],
+["할머니", "бабушка"],
+["할아버지", "дедушка"],
+["핥다", "лизать, лакать"],
+["함께", "вместе"],
+["함박눈", "хлопья снега"],
+["함부로", "беспорядочно, как попало"],
+["함정", "яма, ловушка, западня"],
+["합격하다", "выдержать (экзамен)"],
+["합치다", "соединять, объединять"],
+["항구", "порт"],
+["항상", "всегда"],
+["해", "солнце; год"],
+["해결하다", "решать, разрешать"],
+["해어지다", "износиться"],
+["해외", "заграница"],
+["행복", "счастье"],
+["행사", "событие; мероприятие"],
+["행위", "действие, поступок"],
+["향기", "душистый аромат, запах"],
+["향상하다", "улучшаться; повышаться"],
+ ["향수", "1) духи, одеколон; 2) тоска по родине"],
+  ["향하다", "быть обращенным (в какую-л. сторону), направляться"],
+  ["허리춤", "талия (у одежды)"],
+  ["험하다", "крутой, отвесный"],
+  ["헤매다", "бродить, шататься"],
+  ["헤어지다", "расставаться"],
+  ["현대", "настоящее время; ~식 современный стиль"],
+  ["현재", "настоящее время, теперь"],
+  ["협상", "переговоры; ~하다 вести переговоры; переговорить, обсудить"],
+  ["형[님]", "старший брат"],
+  ["형벌", "наказание, кара; ~하다 наказывать, карать"],
+  ["형수", "жена старшего брата"],
+  ["형제", "братья; братья и сестры"],
+  ["호기심", "любопытство"],
+  ["호랑이", "тигр"],
+  ["호소", "призыв, обращение; ~하다 призывать, обращаться с призывом"],
+  ["호수", "озеро"],
+  ["호텔", "отель, гостиница"],
+  ["혹성", "планета"],
+  ["혼나다", "испугаться"],
+  ["혼동하다", "смешивать, путать"],
+  ["혼란", "беспорядок, хаос, неразбериха, смута"],
+  ["혼자", "сущ. один, сам; ~서 в одиночку"],
+  ["홀어머니", "вдова"],
+  ["화", "гнев, раздражение; ~가 나다 злиться; ~를 내다 выходить из себя"],
+  ["화답하다", "отвечать"],
+  ["화려하다", "роскошный, пышный"],
+  ["화학", "химия"],
+  ["확인", "подтверждение, удостоверение; ~하다 подтверждать; удостоверять"],
+  ["확장", "расширение; ~하다 расширять"],
+  ["환갑", "шестидесятилетие"],
+  ["환경", "обстановка, ситуация"],
+  ["환영", "приветствие; (радостная) встреча, (радушный) прием; ~하다 приветствовать; радостно встречать, (радушно) принимать"],
+  ["환율", "обменный курс"],
+  ["환자", "больной"],
+  ["활동", "деятельность; работать, действовать"],
+  ["활짝[-똥]", "настежь (открыть), широко (открываться)"],
+  ["회담", "беседа, переговоры"],
+  ["회복", "восстановление"],
+  ["회사", "компания, фирма; ~원 служащий компании, фирмы"],
+  ["회의", "собрание, заседание"],
+  ["효도", "почтительность к родителям"],
+  ["후", "после, затем"],
+  ["훈련", "тренировка, учение; ~하다 обучаться, тренироваться"],
+  ["훌륭하다", "превосходный, прекрасный, замечательный"],
+  ["훨씬", "весьма, значительно"],
+  ["훨훨", "плавно летать, парить"],
+  ["훤하다", "забрезжить"],
+  ["휴가", "отпуск, каникулы"],
+  ["휴식", "отдых, привал; перерыв; ~하다 отдыхать, делать перерыв"],
+  ["휴일", "день отдыха, выходной день"],
+  ["휴학", "временно не посещать занятия, академический отпуск"],
+  ["흉하다", "отвратительный, отталкивающий, противный"],
+  ["흐르다", "течь, протекать"],
+  ["흐름", "течение"],
+  ["흐리다", "мутный, грязный; пасмурный"],
+  ["흠뻑", "насквозь (промокнуть)"],
+  ["흩어지다", "рассеиваться, разлетаться"],
+  ["희다", "белый"],
+  ["희망", "надежда, желание; ~하다 надеяться, желать"],
+  ["희한하다", "редкий, редкостный; невиданный"],
+  ["힘", "сила, энергия; ~쓰다 прилагать усилия (старания), стараться изо всех сил"],
+  ["힘들다", "трудный"]
+];
+
+const VOCAB = RAW_VOCAB.map(([ko, ru]) => ({ko, ru}));
+const VOCAB_BY_KO = new Map(VOCAB.map(v => [v.ko, v]));
+const MAX_WORDS = VOCAB.length;
+
+/* ================= УТИЛИТЫ ================= */
+const $ = (sel, root = document) => root.querySelector(sel);
+function uid() { return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8); }
+function normalize(s) { return String(s).toLowerCase().trim().replace(/\s+/g, ' '); }
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function escapeHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function escapeAttr(s) { return String(s).replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function formatDate(iso) {
+  try { return new Date(iso).toLocaleDateString('ru-RU', {day:'2-digit', month:'2-digit', year:'2-digit'}); }
+  catch { return ''; }
+}
+
+function checkAnswer(userInput, correctAnswer) {
+  const u = normalize(userInput);
+  if (!u) return false;
+  const c = normalize(correctAnswer);
+  if (u === c) return true;
+  if (u.replace(/\s+/g,'') === c.replace(/\s+/g,'')) return true;
+  const tokens = c.split(/[\s,;()~]+/).filter(t => t.length > 0 && !/^\d+$/.test(t));
+  if (tokens.includes(u)) return true;
+  const alts = c.split(/[;,]/).map(s => s.replace(/^\d+\)\s*/, '').trim()).filter(Boolean);
+  if (alts.some(a => a === u)) return true;
+  return false;
+}
+
+function speakKorean(text) {
+  if (!('speechSynthesis' in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ko-KR';
+    u.rate = 0.9;
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+/* ================= ХРАНИЛИЩЕ ================= */
+const STORAGE_KEYS = {
+  dictations: 'vocab_trainer_student_dictations_v3',
+  sheets: 'vocab_trainer_student_sheets_v3'
+};
+
+function loadList(key) {
+  try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : []; }
+  catch { return []; }
+}
+function saveList(key, list) {
+  try { localStorage.setItem(key, JSON.stringify(list)); } catch {}
+}
+
+let studentDictations = loadList(STORAGE_KEYS.dictations);
+let studentSheets = loadList(STORAGE_KEYS.sheets);
+
+/* ================= МОДАЛКА ================= */
+function openModal(title, bodyHTML, footerHTML) {
+  $('#modal-title').textContent = title;
+  $('#modal-body').innerHTML = bodyHTML;
+  $('#modal-footer').innerHTML = footerHTML;
+  $('#modal').style.display = 'flex';
+}
+function closeModal() { $('#modal').style.display = 'none'; }
+
+/* ================= ВЫБОР СЛОВ ================= */
+function openWordPicker({excluded = [], preSelected = [], title = 'Выберите слова', confirmLabel = 'Добавить', onConfirm}) {
+  const excludedSet = new Set(excluded);
+  const available = VOCAB.filter(v => !excludedSet.has(v.ko));
+  const selected = new Set(preSelected.filter(ko => VOCAB_BY_KO.has(ko)));
+  let filter = '';
+
+  openModal(title, `
+    <div class="picker-search">
+      <input type="text" id="picker-filter" placeholder="Поиск (корейский или русский)..." autocomplete="off">
+    </div>
+    <div class="picker-stats" id="picker-stats"></div>
+    <div class="picker-list" id="picker-list"></div>
+  `, `
+    <button class="btn-secondary" onclick="closeModal()">Отмена</button>
+    <button class="btn-primary" id="picker-confirm"></button>
+  `);
+
+  function updateStats() {
+    $('#picker-stats').textContent = `Найдено: ${$('#picker-list').children.length}. Выбрано: ${selected.size}`;
+    $('#picker-confirm').textContent = `${confirmLabel} (${selected.size})`;
+  }
+
+  function renderList() {
+    const filtered = available.filter(v => {
+      if (!filter) return true;
+      const f = filter.toLowerCase();
+      return v.ko.toLowerCase().includes(f) || v.ru.toLowerCase().includes(f);
+    });
+    $('#picker-list').innerHTML = filtered.length
+      ? filtered.map(v => `
+          <label class="picker-item ${selected.has(v.ko) ? 'selected' : ''}">
+            <input type="checkbox" data-ko="${escapeAttr(v.ko)}" ${selected.has(v.ko) ? 'checked' : ''}>
+            <span class="picker-ko">${escapeHtml(v.ko)}</span>
+            <span class="picker-ru">${escapeHtml(v.ru)}</span>
+          </label>`).join('')
+      : '<div class="empty">Ничего не найдено</div>';
+    updateStats();
+  }
+  renderList();
+
+  $('#picker-filter').addEventListener('input', e => { filter = e.target.value; renderList(); });
+  $('#picker-list').addEventListener('change', e => {
+    if (e.target.type !== 'checkbox') return;
+    const ko = e.target.dataset.ko;
+    if (e.target.checked) selected.add(ko); else selected.delete(ko);
+    e.target.closest('.picker-item').classList.toggle('selected', e.target.checked);
+    updateStats();
+  });
+  $('#picker-confirm').addEventListener('click', () => {
+    const result = [...selected];
+    closeModal();
+    if (onConfirm) onConfirm(result);
+  });
+}
+
+/* ================= СОЗДАНИЕ ================= */
+window._manualWords = { dictation: [], sheet: [] };
+
+function renderCreateForm(kind) {
+  const p = kind === 'dictation' ? 'd' : 's';
+  const isSheet = kind === 'sheet';
+  return `
+    <div class="form-row">
+      <label>Название</label>
+      <input type="text" id="${p}-name" placeholder="${isSheet ? 'Например: Подготовка к уроку 1' : 'Например: Мой диктант'}">
+    </div>
+    <div class="form-row" id="${p}-count-row">
+      <label>Количество слов (1 — ${MAX_WORDS})</label>
+      <input type="number" id="${p}-count" min="1" max="${MAX_WORDS}" value="10">
+    </div>
+    <div class="form-row">
+      <label>Направление</label>
+      <div class="radio-group">
+        <label><input type="radio" name="${p}-dir" value="ko-ru" checked> KO → RU</label>
+        <label><input type="radio" name="${p}-dir" value="ru-ko"> RU → KO</label>
+        ${isSheet ? '' : '<label><input type="radio" name="' + p + '-dir" value="mixed"> Смешанное</label>'}
+      </div>
+    </div>
+    <div class="form-row">
+      <label>Порядок</label>
+      <div class="radio-group">
+        ${isSheet ? `
+          <label><input type="radio" name="${p}-order" value="alpha"> По алфавиту</label>
+          <label><input type="radio" name="${p}-order" value="random" checked> Случайно</label>
+        ` : `
+          <label><input type="radio" name="${p}-order" value="list" checked> Как в списке</label>
+          <label><input type="radio" name="${p}-order" value="random"> Случайно</label>
+        `}
+      </div>
+    </div>
+    <div class="form-row">
+      <label>Выбор слов</label>
+      <div class="radio-group">
+        <label><input type="radio" name="${p}-pick" value="auto" checked onchange="onPickModeChange('${kind}')"> Авто (из словаря)</label>
+        <label><input type="radio" name="${p}-pick" value="manual" onchange="onPickModeChange('${kind}')"> Вручную</label>
+      </div>
+    </div>
+    <div id="${p}-manual-section" style="display:none">
+      <div class="manual-info" id="${p}-manual-info" style="font-size:13px; color:var(--muted); margin-bottom:8px">Слова не выбраны</div>
+      <button class="btn-secondary" onclick="openPickerForCreate('${kind}')">Выбрать слова</button>
+    </div>
+    <div class="form-actions">
+      <button class="btn-primary" onclick="createItem('${kind}')">Создать</button>
+    </div>
+  `;
+}
+
+function onPickModeChange(kind) {
+  const p = kind === 'dictation' ? 'd' : 's';
+  const pick = document.querySelector(`input[name="${p}-pick"]:checked`).value;
+  const section = document.getElementById(`${p}-manual-section`);
+  const countRow = document.getElementById(`${p}-count-row`);
+  if (section) section.style.display = pick === 'manual' ? 'block' : 'none';
+  if (countRow) countRow.style.display = pick === 'auto' ? 'block' : 'none';
+}
+
+function openPickerForCreate(kind) {
+  openWordPicker({
+    excluded: [],
+    title: 'Выберите слова',
+    confirmLabel: 'Добавить',
+    onConfirm: (selected) => {
+      window._manualWords[kind] = selected;
+      const p = kind === 'dictation' ? 'd' : 's';
+      const info = document.getElementById(`${p}-manual-info`);
+      if (info) {
+        info.textContent = selected.length
+          ? `Выбрано слов: ${selected.length} — ${selected.slice(0, 3).join(', ')}${selected.length > 3 ? '…' : ''}`
+          : 'Слова не выбраны';
+      }
+    }
+  });
+}
+
+function createItem(kind) {
+  const p = kind === 'dictation' ? 'd' : 's';
+  const isSheet = kind === 'sheet';
+  const name = document.getElementById(`${p}-name`).value.trim() || (isSheet ? 'Лист для подготовки' : 'Диктант');
+  const direction = document.querySelector(`input[name="${p}-dir"]:checked`).value;
+  const order = document.querySelector(`input[name="${p}-order"]:checked`).value;
+  const pick = document.querySelector(`input[name="${p}-pick"]:checked`).value;
+
+  let words;
+  if (pick === 'auto') {
+    let count = parseInt(document.getElementById(`${p}-count`).value, 10);
+    if (!count || count < 1) count = 10;
+    if (count > MAX_WORDS) count = MAX_WORDS;
+    words = shuffle(VOCAB.map(v => v.ko)).slice(0, count);
+  } else {
+    words = window._manualWords[kind].slice();
+    if (words.length === 0) {
+      alert('Выберите хотя бы одно слово вручную.');
+      return;
+    }
+  }
+
+  let orderedWords = words.slice();
+  if (order === 'alpha') {
+    orderedWords.sort((a, b) => a.localeCompare(b, 'ko'));
+  } else if (order === 'random') {
+    orderedWords = shuffle(orderedWords);
+  }
+
+  const newItem = {
+    id: uid(),
+    name, direction, order,
+    words: orderedWords,
+    history: []
+  };
+
+  if (kind === 'dictation') {
+    studentDictations.push(newItem);
+    saveList(STORAGE_KEYS.dictations, studentDictations);
+    window._manualWords.dictation = [];
+  } else {
+    studentSheets.push(newItem);
+    saveList(STORAGE_KEYS.sheets, studentSheets);
+    window._manualWords.sheet = [];
+  }
+  renderHome();
+}
+
+/* ================= ГЛАВНЫЙ ЭКРАН ================= */
+function renderHome() {
+  document.getElementById('create-dictation-form').innerHTML = renderCreateForm('dictation');
+  document.getElementById('create-sheet-form').innerHTML = renderCreateForm('sheet');
+  renderDictationsList();
+  renderSheetsList();
+}
+
+function showCreateTab(tab) {
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.getElementById('create-dictation-form').style.display = tab === 'dictation' ? 'block' : 'none';
+  document.getElementById('create-sheet-form').style.display = tab === 'sheet' ? 'block' : 'none';
+}
+
+function renderDictationsList() {
+  const list = document.getElementById('dictations-list');
+  if (!list) return;
+  if (!studentDictations.length) {
+    list.innerHTML = '<div class="empty">Пока нет диктантов. Создайте первый!</div>';
+    return;
+  }
+  list.innerHTML = studentDictations.map(a => {
+    const last = a.history && a.history.length ? a.history[a.history.length - 1] : null;
+    const dirLabel = a.direction === 'ko-ru' ? 'KO→RU' : a.direction === 'ru-ko' ? 'RU→KO' : 'Смешанное';
+    const attemptsCount = (a.history || []).length;
+    return `
+      <div class="assignment">
+        <div class="assignment-info">
+          <div class="assignment-name">${escapeHtml(a.name)}</div>
+          <div class="assignment-meta">
+            <span class="badge">${a.words.length} слов</span>
+            <span class="badge">${dirLabel}</span>
+            ${last ? `<span class="badge badge-result">Последний: ${last.correct}/${last.total} · ${formatDate(last.date)}</span>` : '<span class="badge">Не пройдено</span>'}
+            ${attemptsCount > 1 ? `<span class="badge">Попыток: ${attemptsCount}</span>` : ''}
+          </div>
+        </div>
+        <div class="assignment-actions">
+          <button class="btn-primary" onclick="takeDictation('${a.id}', 'list')">Тот же порядок</button>
+          <button class="btn-secondary" onclick="takeDictation('${a.id}', 'random')">Перемешать</button>
+          <button class="btn-secondary" onclick="editDictation('${a.id}')">Слова</button>
+          <button class="btn-danger" onclick="deleteDictation('${a.id}')">Удалить</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderSheetsList() {
+  const list = document.getElementById('sheets-list');
+  if (!list) return;
+  if (!studentSheets.length) {
+    list.innerHTML = '<div class="empty">Пока нет листов. Создайте первый!</div>';
+    return;
+  }
+  list.innerHTML = studentSheets.map(a => {
+    const dirLabel = a.direction === 'ko-ru' ? 'KO→RU' : a.direction === 'ru-ko' ? 'RU→KO' : 'Смешанное';
+    const orderLabel = a.order === 'alpha' ? 'По алфавиту' : 'Случайно';
+    return `
+      <div class="assignment">
+        <div class="assignment-info">
+          <div class="assignment-name">${escapeHtml(a.name)}</div>
+          <div class="assignment-meta">
+            <span class="badge">${a.words.length} слов</span>
+            <span class="badge">${dirLabel}</span>
+            <span class="badge">${orderLabel}</span>
+          </div>
+        </div>
+        <div class="assignment-actions">
+          <button class="btn-primary" onclick="openSheet('${a.id}')">Открыть лист</button>
+          <button class="btn-secondary" onclick="editSheetWords('${a.id}')">Слова</button>
+          <button class="btn-danger" onclick="deleteSheet('${a.id}')">Удалить</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function deleteDictation(id) {
+  if (!confirm('Удалить этот диктант?')) return;
+  studentDictations = studentDictations.filter(x => x.id !== id);
+  saveList(STORAGE_KEYS.dictations, studentDictations);
+  renderHome();
+}
+
+function deleteSheet(id) {
+  if (!confirm('Удалить этот лист?')) return;
+  studentSheets = studentSheets.filter(x => x.id !== id);
+  saveList(STORAGE_KEYS.sheets, studentSheets);
+  renderHome();
+}
+
+/* ================= РЕДАКТИРОВАНИЕ ДИКТАНТА ================= */
+window._edit = { id: null, words: [], type: 'dictation' };
+
+function editDictation(id) {
+  const a = studentDictations.find(x => x.id === id);
+  if (!a) return;
+  window._edit = { id, words: a.words.slice(), type: 'dictation' };
+  renderEditModal();
+}
+
+function renderEditModal() {
+  const a = studentDictations.find(x => x.id === window._edit.id);
+  if (!a) return;
+  const words = window._edit.words;
+
+  const body = `
+    <div class="form-row">
+      <label>Название</label>
+      <input type="text" id="edit-name" value="${escapeAttr(a.name)}">
+    </div>
+    <div class="form-row">
+      <label>Направление</label>
+      <div class="radio-group">
+        <label><input type="radio" name="edit-dir" value="ko-ru" ${a.direction === 'ko-ru' ? 'checked' : ''}> KO → RU</label>
+        <label><input type="radio" name="edit-dir" value="ru-ko" ${a.direction === 'ru-ko' ? 'checked' : ''}> RU → KO</label>
+        <label><input type="radio" name="edit-dir" value="mixed" ${a.direction === 'mixed' ? 'checked' : ''}> Смешанное</label>
+      </div>
+    </div>
+    <div class="form-row">
+      <label>Слова: <span id="edit-word-count">${words.length}</span></label>
+      <div class="edit-words" id="edit-words-container"></div>
+      <div class="edit-actions">
+        <button class="btn-secondary" onclick="editDictationPickWords()">📚 Выбрать из словаря</button>
+      </div>
+    </div>
+  `;
+  openModal('Слова в диктанте', body, `
+    <button class="btn-secondary" onclick="closeModal()">Отмена</button>
+    <button class="btn-primary" onclick="saveEdit()">Сохранить</button>
+  `);
+  updateEditWordList();
+}
+
+function updateEditWordList() {
+  const container = document.getElementById('edit-words-container');
+  if (!container) return;
+  container.innerHTML = window._edit.words.map(ko => {
+    const v = VOCAB_BY_KO.get(ko);
+    return `
+      <div class="edit-word">
+        <span class="ew-ko">${escapeHtml(ko)}</span>
+        <span class="ew-ru">${escapeHtml(v ? v.ru : '???')}</span>
+        <button class="btn-icon" data-ko="${escapeAttr(ko)}" onclick="editReplaceWord(this.dataset.ko)" title="Заменить слово">🔄</button>
+        <button class="btn-icon" data-ko="${escapeAttr(ko)}" onclick="editRemoveWord(this.dataset.ko)" title="Удалить">✕</button>
+      </div>
+    `;
+  }).join('');
+  const cnt = document.getElementById('edit-word-count');
+  if (cnt) cnt.textContent = window._edit.words.length;
+}
+
+function editRemoveWord(ko) {
+  window._edit.words = window._edit.words.filter(x => x !== ko);
+  updateEditWordList();
+}
+
+function editReplaceWord(ko) {
+  const idx = window._edit.words.indexOf(ko);
+  if (idx === -1) return;
+  openWordPicker({
+    excluded: window._edit.words,
+    title: `Заменить «${ko}»`,
+    confirmLabel: 'Заменить',
+    onConfirm: (selected) => {
+      if (selected.length === 0) return;
+      window._edit.words[idx] = selected[0];
+      renderEditModal();
+    }
+  });
+}
+
+function editDictationPickWords() {
+  openWordPicker({
+    excluded: [],
+    preSelected: window._edit.words,
+    title: 'Выберите слова для диктанта',
+    confirmLabel: 'Применить',
+    onConfirm: (selected) => {
+      if (selected.length === 0) {
+        alert('Нужно выбрать хотя бы одно слово');
+        renderEditModal();
+        return;
+      }
+      window._edit.words = selected;
+      renderEditModal();
+    }
+  });
+}
+
+function saveEdit() {
+  const a = studentDictations.find(x => x.id === window._edit.id);
+  if (!a) return;
+  if (window._edit.words.length === 0) {
+    alert('В диктанте должно быть хотя бы одно слово.');
+    return;
+  }
+  a.name = document.getElementById('edit-name').value.trim() || 'Без названия';
+  a.direction = document.querySelector('input[name="edit-dir"]:checked').value;
+  a.words = window._edit.words;
+  saveList(STORAGE_KEYS.dictations, studentDictations);
+  closeModal();
+  renderHome();
+}
+
+/* ================= РЕДАКТИРОВАНИЕ ЛИСТА ================= */
+window._sheetEdit = { id: null, words: [] };
+
+function editSheetWords(id) {
+  const a = studentSheets.find(x => x.id === id);
+  if (!a) return;
+  window._sheetEdit = { id, words: a.words.slice() };
+  renderSheetEditModal();
+}
+
+function renderSheetEditModal() {
+  const words = window._sheetEdit.words;
+  const body = `
+    <div class="form-row">
+      <label>Слова: <span id="sheet-edit-count">${words.length}</span></label>
+      <div class="edit-words" id="sheet-edit-words"></div>
+      <div class="edit-actions">
+        <button class="btn-secondary" onclick="sheetEditPickWords()">📚 Выбрать из словаря</button>
+        <button class="btn-secondary" onclick="sheetEditReorder('alpha')">По алфавиту</button>
+        <button class="btn-secondary" onclick="sheetEditReorder('random')">Случайно</button>
+      </div>
+    </div>
+  `;
+  openModal('Слова в листе', body, `
+    <button class="btn-secondary" onclick="closeModal()">Отмена</button>
+    <button class="btn-primary" onclick="saveSheetEdit()">Сохранить</button>
+  `);
+  updateSheetEditList();
+}
+
+function updateSheetEditList() {
+  const container = document.getElementById('sheet-edit-words');
+  if (!container) return;
+  container.innerHTML = window._sheetEdit.words.map(ko => {
+    const v = VOCAB_BY_KO.get(ko);
+    return `
+      <div class="edit-word">
+        <span class="ew-ko">${escapeHtml(ko)}</span>
+        <span class="ew-ru">${escapeHtml(v ? v.ru : '???')}</span>
+        <button class="btn-icon" data-ko="${escapeAttr(ko)}" onclick="sheetEditReplace(this.dataset.ko)" title="Заменить слово">🔄</button>
+        <button class="btn-icon" data-ko="${escapeAttr(ko)}" onclick="sheetEditRemove(this.dataset.ko)" title="Удалить">✕</button>
+      </div>
+    `;
+  }).join('');
+  const cnt = document.getElementById('sheet-edit-count');
+  if (cnt) cnt.textContent = window._sheetEdit.words.length;
+}
+
+function sheetEditRemove(ko) {
+  window._sheetEdit.words = window._sheetEdit.words.filter(x => x !== ko);
+  updateSheetEditList();
+}
+
+function sheetEditReplace(ko) {
+  const idx = window._sheetEdit.words.indexOf(ko);
+  if (idx === -1) return;
+  openWordPicker({
+    excluded: window._sheetEdit.words,
+    title: `Заменить «${ko}»`,
+    confirmLabel: 'Заменить',
+    onConfirm: (selected) => {
+      if (selected.length === 0) return;
+      window._sheetEdit.words[idx] = selected[0];
+      renderSheetEditModal();
+    }
+  });
+}
+
+function sheetEditPickWords() {
+  openWordPicker({
+    excluded: [],
+    preSelected: window._sheetEdit.words,
+    title: 'Выберите слова для листа',
+    confirmLabel: 'Применить',
+    onConfirm: (selected) => {
+      if (selected.length === 0) {
+        alert('Нужно выбрать хотя бы одно слово');
+        renderSheetEditModal();
+        return;
+      }
+      window._sheetEdit.words = selected;
+      renderSheetEditModal();
+    }
+  });
+}
+
+function sheetEditReorder(order) {
+  let ordered = window._sheetEdit.words.slice();
+  if (order === 'alpha') {
+    ordered.sort((x, y) => x.localeCompare(y, 'ko'));
+  } else if (order === 'random') {
+    ordered = shuffle(ordered);
+  }
+  window._sheetEdit.words = ordered;
+  updateSheetEditList();
+}
+
+function saveSheetEdit() {
+  if (window._sheetEdit.words.length === 0) {
+    alert('В листе должно быть хотя бы одно слово.');
+    return;
+  }
+  const a = studentSheets.find(x => x.id === window._sheetEdit.id);
+  if (a) {
+    a.words = window._sheetEdit.words.slice();
+    saveList(STORAGE_KEYS.sheets, studentSheets);
+  }
+  if (window._sheet && window._sheet.id === window._sheetEdit.id) {
+    window._sheet.words = window._sheetEdit.words.slice();
+    window._sheet.inputs = {};
+    window._sheet.results = null;
+    renderSheetView();
+  }
+  closeModal();
+  renderHome();
+}
+
+/* ================= ТЕСТ ================= */
+const testState = { active: false, items: [], index: 0, answers: [], showAnswer: false, session: null };
+
+function buildTestItems(words, direction) {
+  const base = words.map(ko => VOCAB_BY_KO.get(ko)).filter(Boolean).map(v => ({ko: v.ko, ru: v.ru}));
+  if (direction === 'mixed') {
+    const dirs = base.map((_, i) => i % 2 === 0 ? 'ko-ru' : 'ru-ko');
+    const shuffled = shuffle(dirs);
+    return base.map((item, i) => ({...item, dir: shuffled[i]}));
+  }
+  return base.map(item => ({...item, dir: direction}));
+}
+
+function takeDictation(id, orderOverride) {
+  const a = studentDictations.find(x => x.id === id);
+  if (!a) return;
+  const items = buildTestItems(a.words, a.direction);
+  if (!items.length) { alert('Нет слов для диктанта'); return; }
+  const list = orderOverride === 'random' ? shuffle(items) : items;
+
+  testState.active = true;
+  testState.items = list;
+  testState.index = 0;
+  testState.answers = [];
+  testState.showAnswer = false;
+  testState.session = { assignmentId: id, order: orderOverride || a.order };
+
+  document.getElementById('home-view').style.display = 'none';
+  document.getElementById('sheet-view').style.display = 'none';
+  document.getElementById('test-view').style.display = 'block';
+  renderTestQuestion();
+}
+
+function renderTestQuestion() {
+  const container = document.getElementById('test-view');
+  const idx = testState.index;
+  const total = testState.items.length;
+  if (idx >= total) { finishTest(); return; }
+
+  const item = testState.items[idx];
+  const dir = item.dir;
+  const question = dir === 'ko-ru' ? item.ko : item.ru;
+  const isKoreanPrompt = dir === 'ko-ru';
+
+  container.innerHTML = `
+    <div class="test-header">
+      <div class="test-progress">Вопрос ${idx + 1} / ${total}</div>
+      <button class="btn-exit" onclick="exitTest()">✕ Выйти</button>
+    </div>
+    <div class="test-prompt">
+      <div class="prompt-label">${isKoreanPrompt ? 'Переведите на русский:' : 'Переведите на корейский:'}</div>
+      <div class="prompt-word">${escapeHtml(question)}</div>
+      ${isKoreanPrompt ? `<button class="btn-speak" onclick="speakCurrentWord()">🔊 Озвучить</button>` : ''}
+    </div>
+    <div class="test-input-row">
+      <input type="text" id="test-input" placeholder="Введите ответ..." autocomplete="off" spellcheck="false">
+      <button class="btn-check btn-primary" onclick="submitAnswer()">Проверить</button>
+    </div>
+    <div class="test-feedback" id="test-feedback" style="display:none"></div>
+    <button class="btn-next" id="test-next" style="display:none" onclick="nextQuestion()">Далее →</button>
+  `;
+
+  setTimeout(() => {
+    const inp = document.getElementById('test-input');
+    if (inp) {
+      inp.focus();
+      inp.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          if (testState.showAnswer) nextQuestion(); else submitAnswer();
+        }
+      });
+    }
+  }, 40);
+}
+
+function speakCurrentWord() {
+  const item = testState.items[testState.index];
+  if (item) speakKorean(item.ko);
+}
+
+function submitAnswer() {
+  if (testState.showAnswer) return;
+  const inp = document.getElementById('test-input');
+  const userInput = inp.value;
+  const item = testState.items[testState.index];
+  const dir = item.dir;
+  const correctAnswer = dir === 'ko-ru' ? item.ru : item.ko;
+  const isCorrect = checkAnswer(userInput, correctAnswer);
+
+  testState.answers.push({item, dir, userInput, correctAnswer, isCorrect});
+  testState.showAnswer = true;
+
+  const fb = document.getElementById('test-feedback');
+  fb.style.display = 'flex';
+  fb.className = 'test-feedback ' + (isCorrect ? 'correct' : 'incorrect');
+  fb.innerHTML = `
+    <div class="fb-icon">${isCorrect ? '✅' : '❌'}</div>
+    <div class="fb-text">
+      ${isCorrect ? 'Правильно!' : `Правильный ответ: <b>${escapeHtml(correctAnswer)}</b>`}
+      ${!isCorrect && userInput ? `<br><small>Ваш ответ: ${escapeHtml(userInput)}</small>` : ''}
+    </div>
+  `;
+  inp.disabled = true;
+  const checkBtn = document.querySelector('.btn-check');
+  if (checkBtn) checkBtn.style.display = 'none';
+  const nextBtn = document.getElementById('test-next');
+  nextBtn.style.display = 'inline-block';
+  nextBtn.focus();
+
+  if (dir === 'ru-ko') speakKorean(item.ko);
+}
+
+function nextQuestion() { testState.index++; testState.showAnswer = false; renderTestQuestion(); }
+
+function finishTest() {
+  const total = testState.items.length;
+  const correct = testState.answers.filter(a => a.isCorrect).length;
+  const container = document.getElementById('test-view');
+
+  container.innerHTML = `
+    <div class="test-summary">
+      <h2>Результат</h2>
+      <div class="score">${correct} / ${total}</div>
+      <div class="score-label">${Math.round(correct / total * 100)}%</div>
+      <div class="summary-list">
+        ${testState.answers.map((a, i) => `
+          <div class="summary-item ${a.isCorrect ? 'correct' : 'incorrect'}">
+            <span class="si-num">${i + 1}</span>
+            <span class="si-q">${escapeHtml(a.dir === 'ko-ru' ? a.item.ko : a.item.ru)}</span>
+            <span class="si-a">${escapeHtml(a.correctAnswer)}</span>
+          </div>
+        `).join('')}
+      </div>
+      <button class="btn-primary" onclick="exitTest()">Готово</button>
+    </div>
+  `;
+
+  const record = { date: new Date().toISOString(), correct, total };
+  const a = studentDictations.find(x => x.id === testState.session.assignmentId);
+  if (a) {
+    if (!a.history) a.history = [];
+    a.history.push(record);
+    if (a.history.length > 50) a.history = a.history.slice(-50);
+    saveList(STORAGE_KEYS.dictations, studentDictations);
+  }
+  testState.active = false;
+}
+
+function exitTest() {
+  document.getElementById('test-view').style.display = 'none';
+  document.getElementById('test-view').innerHTML = '';
+  document.getElementById('home-view').style.display = 'block';
+  testState.active = false;
+  renderHome();
+}
+
+/* ================= ЛИСТ ПОДГОТОВКИ ================= */
+window._sheet = null;
+
+function openSheet(id) {
+  const a = studentSheets.find(x => x.id === id);
+  if (!a) return;
+  const isMixed = a.direction === 'mixed';
+  window._sheet = {
+    id,
+    name: a.name,
+    words: a.words.slice(),
+    mode: isMixed ? 'dictation' : 'list',
+    direction: a.direction || 'ko-ru',
+    showAnswers: isMixed ? false : true,
+    inputs: {},
+    results: null
+  };
+  document.getElementById('home-view').style.display = 'none';
+  document.getElementById('test-view').style.display = 'none';
+  document.getElementById('sheet-view').style.display = 'block';
+  renderSheetView();
+}
+
+function renderSheetView() {
+  const s = window._sheet;
+  if (!s) return;
+  const container = document.getElementById('sheet-view');
+  const modeLabel = s.mode === 'dictation' ? 'Диктант (микс)' : (s.direction === 'ko-ru' ? 'Список КОР→РУС' : 'Список РУС→КОР');
+
+  container.innerHTML = `
+    <div class="sheet-view">
+      <div class="sheet-header">
+        <h2>${escapeHtml(s.name)}</h2>
+        <p>Слов: ${s.words.length} · ${modeLabel}</p>
+      </div>
+
+      <div class="sheet-controls no-print">
+        <div class="direction-toggle">
+          <button class="${s.mode === 'list' && s.direction === 'ko-ru' ? 'active' : ''}" onclick="setSheetMode('list', 'ko-ru')">Список (КОР → РУС)</button>
+          <button class="${s.mode === 'list' && s.direction === 'ru-ko' ? 'active' : ''}" onclick="setSheetMode('list', 'ru-ko')">Список (РУС → КОР)</button>
+          <button class="${s.mode === 'dictation' ? 'active' : ''}" onclick="setSheetMode('dictation', 'mixed')">Диктант (микс)</button>
+        </div>
+        <button class="btn-secondary" onclick="openSheetEditFromView()">✎ Слова</button>
+        <button class="btn-secondary" onclick="toggleSheetAnswers()">
+          ${s.showAnswers ? '🙈 Скрыть ответы' : '👁 Показать ответы'}
+        </button>
+        ${s.mode === 'dictation' ? '<button class="btn-primary" onclick="checkAllSheet()">✓ Проверить</button>' : ''}
+        <button class="btn-secondary" onclick="printSheet()">🖨 Печать</button>
+        <button class="btn-secondary" onclick="exitSheet()">← Назад</button>
+      </div>
+
+      <div id="sheet-output"></div>
+      <div id="sheet-results"></div>
+    </div>
+  `;
+
+  renderSheetOutput();
+  renderSheetResults();
+}
+
+function openSheetEditFromView() {
+  const s = window._sheet;
+  if (!s) return;
+  window._sheetEdit = { id: s.id, words: s.words.slice() };
+  renderSheetEditModal();
+}
+
+function setSheetMode(mode, direction) {
+  const s = window._sheet;
+  if (!s) return;
+  s.mode = mode;
+  s.direction = direction;
+  s.inputs = {};
+  s.results = null;
+  s.showAnswers = (mode === 'list');
+  renderSheetView();
+}
+
+function renderSheetOutput() {
+  const s = window._sheet;
+  if (!s) return;
+  const out = document.getElementById('sheet-output');
+  if (!out) return;
+
+  if (!s.words.length) {
+    out.innerHTML = '<div class="empty">Нет слов</div>';
+    return;
+  }
+
+  if (s.mode === 'dictation') {
+    out.innerHTML = `
+      <ol class="dictation ${s.showAnswers ? 'show' : ''}">
+        ${s.words.map((ko, i) => {
+          const v = VOCAB_BY_KO.get(ko);
+          if (!v) return `<li><span class="prompt">${escapeHtml(ko)}</span><span class="answer">???</span></li>`;
+
+          let dir = s.direction;
+          if (dir === 'mixed') dir = i % 2 === 0 ? 'ko-ru' : 'ru-ko';
+          const prompt = dir === 'ko-ru' ? v.ko : v.ru;
+          const answer = dir === 'ko-ru' ? v.ru : v.ko;
+          const val = s.inputs[i] || '';
+
+          let inputClass = '';
+          let liClass = '';
+          if (s.results && s.results.details && s.results.details[i]) {
+            const d = s.results.details[i];
+            if (d.isCorrect) { inputClass = 'correct'; liClass = 'checked'; }
+            else if (d.userAns) { inputClass = 'incorrect'; liClass = 'checked'; }
+          }
+
+          return `
+            <li data-idx="${i}" class="${liClass}">
+              <span class="prompt">${escapeHtml(prompt)}</span>
+              <input class="answer-input ${inputClass}" data-idx="${i}" value="${escapeAttr(val)}"
+                oninput="onSheetInput(${i}, this.value)"
+                onkeydown="if(event.key==='Enter'){event.preventDefault(); focusNextDictationInput(this);}"
+                placeholder="ваш ответ...">
+              <span class="answer">${escapeHtml(answer)}</span>
+            </li>
+          `;
+        }).join('')}
+      </ol>
+    `;
+  } else {
+    out.innerHTML = `
+      <ol class="wordlist ${s.showAnswers ? 'show' : ''}">
+        ${s.words.map(ko => {
+          const v = VOCAB_BY_KO.get(ko);
+          if (!v) return `<li><span class="prompt">${escapeHtml(ko)}</span><span class="answer">???</span></li>`;
+          const prompt = s.direction === 'ko-ru' ? v.ko : v.ru;
+          const answer = s.direction === 'ko-ru' ? v.ru : v.ko;
+          return `
+            <li>
+              <span class="prompt">${escapeHtml(prompt)}</span>
+              <span class="answer">${escapeHtml(answer)}</span>
+            </li>
+          `;
+        }).join('')}
+      </ol>
+    `;
+  }
+}
+
+function focusNextDictationInput(currentInput) {
+  const currentIdx = parseInt(currentInput.dataset.idx, 10);
+  const nextInput = document.querySelector(`.dictation .answer-input[data-idx="${currentIdx + 1}"]`);
+  if (nextInput) {
+    nextInput.focus();
+    nextInput.select();
+  } else {
+    const all = Array.from(document.querySelectorAll('.dictation .answer-input'));
+    const allFilled = all.length > 0 && all.every(inp => inp.value.trim());
+    if (allFilled) {
+      checkAllSheet();
+    } else {
+      currentInput.blur();
+    }
+  }
+}
+
+function onSheetInput(idx, value) {
+  if (!window._sheet) return;
+  window._sheet.inputs[idx] = value;
+}
+
+function toggleSheetAnswers() {
+  const s = window._sheet;
+  if (!s) return;
+  s.showAnswers = !s.showAnswers;
+  renderSheetView();
+}
+
+function checkAllSheet() {
+  const s = window._sheet;
+  if (!s) return;
+
+  const details = [];
+  let correct = 0;
+  let answered = 0;
+
+  for (let i = 0; i < s.words.length; i++) {
+    const v = VOCAB_BY_KO.get(s.words[i]);
+    if (!v) {
+      details.push({ userAns: '', correctAns: '', isCorrect: false });
+      continue;
+    }
+    let dir = s.direction;
+    if (dir === 'mixed') dir = i % 2 === 0 ? 'ko-ru' : 'ru-ko';
+    const correctAns = dir === 'ko-ru' ? v.ru : v.ko;
+    const userAns = s.inputs[i] || '';
+    const isCorrect = checkAnswer(userAns, correctAns);
+
+    if (isCorrect) correct++;
+    if (userAns.trim()) answered++;
+    details.push({ userAns, correctAns, isCorrect });
+  }
+
+  s.results = { correct, total: s.words.length, details, answered };
+  renderSheetOutput();
+  renderSheetResults();
+}
+
+function renderSheetResults() {
+  const s = window._sheet;
+  if (!s) return;
+  const div = document.getElementById('sheet-results');
+  if (!div) return;
+  if (!s.results) { div.innerHTML = ''; return; }
+
+  const r = s.results;
+  const pct = r.total ? Math.round(r.correct / r.total * 100) : 0;
+  const isBad = r.correct < r.total / 2;
+
+  div.innerHTML = `
+    <div class="score-banner ${isBad ? 'bad' : ''}">
+      Правильно: ${r.correct} / ${r.total} (${pct}%) · Отвечено: ${r.answered}
+    </div>
+    <div class="no-print" style="margin-top:8px">
+      <button class="btn-secondary" onclick="clearSheetResults()">Очистить</button>
+    </div>
+  `;
+}
+
+function clearSheetResults() {
+  const s = window._sheet;
+  if (!s) return;
+  s.inputs = {};
+  s.results = null;
+  renderSheetView();
+}
+
+function printSheet() { window.print(); }
+
+function exitSheet() {
+  document.getElementById('sheet-view').style.display = 'none';
+  document.getElementById('sheet-view').innerHTML = '';
+  document.getElementById('home-view').style.display = 'block';
+  window._sheet = null;
+  renderHome();
+}
+
+/* ================= СБРОС ================= */
+function resetAll() {
+  if (!confirm('Удалить ВСЕ диктанты, листы и историю? Это действие необратимо.')) return;
+  localStorage.removeItem(STORAGE_KEYS.dictations);
+  localStorage.removeItem(STORAGE_KEYS.sheets);
+  studentDictations = [];
+  studentSheets = [];
+  window._manualWords = { dictation: [], sheet: [] };
+  window._sheet = null;
+  document.getElementById('test-view').style.display = 'none';
+  document.getElementById('sheet-view').style.display = 'none';
+  document.getElementById('home-view').style.display = 'block';
+  renderHome();
+}
+
+/* ================= СТАРТ ================= */
+renderHome();
+</script>
+</body>
+</html>
